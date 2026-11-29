@@ -1,0 +1,1946 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>房仲宇宙｜3D 星系探索主畫面</title>
+    <style>
+      /* =========================================================
+       1. 基礎變數與四種宇宙光影時段主題
+       ========================================================= */
+      :root {
+        --bg-top: #040714;
+        --bg-mid: #0a122a;
+        --bg-bottom: #140c29;
+        --nebula-1: rgba(56, 189, 248, 0.22);
+        --nebula-2: rgba(168, 85, 247, 0.2);
+        --nebula-3: rgba(251, 146, 60, 0.14);
+        --orbit-line: rgba(186, 230, 253, 0.16);
+        --glass-bg: rgba(12, 19, 38, 0.62);
+        --glass-border: rgba(255, 255, 255, 0.18);
+        --text-main: #f8fafc;
+        --text-sub: #cbd5e1;
+        --accent: #38bdf8;
+        --planet-scale: 1;
+      }
+
+      /* 晨光星雲 */
+      body[data-theme="dawn"] {
+        --bg-top: #1a102b;
+        --bg-mid: #3c1f4a;
+        --bg-bottom: #6e3554;
+        --nebula-1: rgba(251, 146, 60, 0.28);
+        --nebula-2: rgba(244, 114, 182, 0.24);
+        --nebula-3: rgba(253, 224, 71, 0.16);
+        --orbit-line: rgba(254, 215, 170, 0.22);
+        --glass-bg: rgba(38, 18, 46, 0.62);
+        --accent: #fb923c;
+      }
+
+      /* 白晝星域 */
+      body[data-theme="day"] {
+        --bg-top: #0b2545;
+        --bg-mid: #134074;
+        --bg-bottom: #1d5b8c;
+        --nebula-1: rgba(125, 211, 252, 0.3);
+        --nebula-2: rgba(56, 189, 248, 0.22);
+        --nebula-3: rgba(253, 224, 71, 0.16);
+        --orbit-line: rgba(224, 242, 254, 0.24);
+        --glass-bg: rgba(11, 37, 69, 0.62);
+        --accent: #7dd3fc;
+      }
+
+      /* 暮色星河 */
+      body[data-theme="dusk"] {
+        --bg-top: #160a1e;
+        --bg-mid: #3a1728;
+        --bg-bottom: #632829;
+        --nebula-1: rgba(249, 115, 22, 0.26);
+        --nebula-2: rgba(217, 70, 239, 0.2);
+        --nebula-3: rgba(250, 204, 21, 0.15);
+        --orbit-line: rgba(253, 186, 116, 0.2);
+        --glass-bg: rgba(34, 14, 28, 0.65);
+        --accent: #f59e0b;
+      }
+
+      /* 午夜銀河（預設） */
+      body[data-theme="midnight"] {
+        --bg-top: #040714;
+        --bg-mid: #0a122a;
+        --bg-bottom: #140c29;
+        --nebula-1: rgba(56, 189, 248, 0.2);
+        --nebula-2: rgba(168, 85, 247, 0.2);
+        --nebula-3: rgba(99, 102, 241, 0.15);
+        --orbit-line: rgba(186, 230, 253, 0.16);
+        --glass-bg: rgba(10, 17, 36, 0.66);
+        --accent: #38bdf8;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        font-family:
+          "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
+          sans-serif;
+        color: var(--text-main);
+        background: linear-gradient(
+          155deg,
+          var(--bg-top) 0%,
+          var(--bg-mid) 52%,
+          var(--bg-bottom) 100%
+        );
+        transition: background 0.8s ease;
+        user-select: none;
+      }
+
+      /* =========================================================
+       2. 頂部玻璃擬態控制列
+       ========================================================= */
+      .top-bar {
+        position: fixed;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+        width: min(1160px, calc(100% - 24px));
+        padding: 10px 16px;
+        border-radius: 18px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .brand-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 14px var(--accent);
+        animation: pulseGlow 2.4s ease-in-out infinite;
+      }
+
+      .brand-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+
+      .brand-sub {
+        font-size: 0.78rem;
+        color: var(--text-sub);
+        display: inline-block;
+        margin-left: 6px;
+        font-weight: 400;
+      }
+
+      .controls-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .theme-switcher {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .ctrl-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-sub);
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 6px 11px;
+        border-radius: 9px;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        white-space: nowrap;
+      }
+
+      .ctrl-btn:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .ctrl-btn.active {
+        color: #0b1120;
+        background: #f8fafc;
+        box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+      }
+
+      .action-btn {
+        background: rgba(255, 255, 255, 0.09);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        color: #f8fafc;
+      }
+
+      .action-btn.sound-on {
+        background: rgba(56, 189, 248, 0.22);
+        border-color: rgba(56, 189, 248, 0.65);
+        color: #e0f2fe;
+        box-shadow: 0 0 16px rgba(56, 189, 248, 0.28);
+      }
+
+      /* =========================================================
+       3. 3D 深空星系舞台與背景星雲、軌道、星點
+       ========================================================= */
+      .universe-viewport {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+        perspective: 1100px;
+        overflow: hidden;
+        cursor: grab;
+      }
+
+      .universe-viewport:active {
+        cursor: grabbing;
+      }
+
+      .universe-stage {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        will-change: transform;
+        transition: transform 0.14s ease-out;
+      }
+
+      /* 星雲光暈層（純平滑圓形漸層，無任何方形邊界） */
+      .nebula-layer {
+        position: absolute;
+        inset: -15%;
+        transform: translateZ(-260px) scale(1.25);
+        pointer-events: none;
+      }
+
+      .nebula {
+        position: absolute;
+        border-radius: 50%;
+        transition: background 0.9s ease;
+      }
+
+      .nebula-a {
+        width: 68vw;
+        height: 68vw;
+        left: -14%;
+        top: 0%;
+        background: radial-gradient(
+          circle,
+          var(--nebula-1) 0%,
+          transparent 66%
+        );
+        animation: driftSlow 20s ease-in-out infinite alternate;
+      }
+
+      .nebula-b {
+        width: 62vw;
+        height: 62vw;
+        right: -12%;
+        bottom: -8%;
+        background: radial-gradient(
+          circle,
+          var(--nebula-2) 0%,
+          transparent 66%
+        );
+        animation: driftSlow 24s ease-in-out infinite alternate-reverse;
+      }
+
+      .nebula-c {
+        width: 52vw;
+        height: 52vw;
+        left: 30%;
+        top: 22%;
+        background: radial-gradient(
+          circle,
+          var(--nebula-3) 0%,
+          transparent 66%
+        );
+        animation: driftSlow 18s ease-in-out infinite alternate;
+      }
+
+      /* 星空點綴層 */
+      .stars-layer {
+        position: absolute;
+        inset: -8%;
+        transform-style: preserve-3d;
+        pointer-events: none;
+      }
+
+      .star {
+        position: absolute;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+        animation: twinkle var(--twinkle-dur, 3s) ease-in-out infinite;
+        animation-delay: var(--twinkle-delay, 0s);
+      }
+
+      /* 宇宙虛線軌道層 */
+      .orbit-guides {
+        position: absolute;
+        inset: 0;
+        transform: translateZ(-90px);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .orbit-ellipse {
+        position: absolute;
+        border-radius: 50%;
+        border: 1px dashed var(--orbit-line);
+        transition: border-color 0.8s ease;
+      }
+
+      .orbit-1 {
+        width: 66vw;
+        height: 44vh;
+        transform: rotate(-11deg);
+      }
+
+      .orbit-2 {
+        width: 86vw;
+        height: 62vh;
+        transform: rotate(7deg);
+        opacity: 0.72;
+      }
+
+      /* 流星特效 */
+      .shooting-star {
+        position: absolute;
+        width: 120px;
+        height: 2px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.95),
+          rgba(125, 211, 252, 0.4),
+          transparent
+        );
+        border-radius: 999px;
+        pointer-events: none;
+        opacity: 0;
+        transform: rotate(-28deg);
+        animation: shoot 7s linear infinite;
+      }
+
+      .shooting-star.s1 {
+        top: 18%;
+        left: 72%;
+        animation-delay: 1.2s;
+      }
+
+      .shooting-star.s2 {
+        top: 32%;
+        left: 28%;
+        animation-duration: 10s;
+        animation-delay: 5.4s;
+      }
+
+      /* =========================================================
+       4. 太空站與太空梭 SVG 裝飾動畫
+       ========================================================= */
+      .space-station-wrap {
+        position: absolute;
+        left: 84%;
+        top: 24%;
+        width: 146px;
+        height: 146px;
+        transform: translate(-50%, -50%) translateZ(-30px);
+        pointer-events: none;
+        z-index: 6;
+        filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.45));
+      }
+
+      .space-station-svg {
+        width: 100%;
+        height: 100%;
+        animation:
+          stationSpin 36s linear infinite,
+          stationBob 6s ease-in-out infinite;
+      }
+
+      .station-beacon {
+        animation: beaconBlink 1.8s ease-in-out infinite;
+      }
+
+      .station-beacon-2 {
+        animation: beaconBlink 1.8s ease-in-out 0.9s infinite;
+      }
+
+      /* 巡航太空梭 */
+      .shuttle-track {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        transform-style: preserve-3d;
+      }
+
+      .shuttle {
+        position: absolute;
+        filter: drop-shadow(0 6px 14px rgba(56, 189, 248, 0.35));
+      }
+
+      .shuttle-1 {
+        width: 78px;
+        height: 44px;
+        transform: translateZ(45px);
+        animation: shuttlePatrolA 22s linear infinite;
+      }
+
+      .shuttle-2 {
+        width: 56px;
+        height: 32px;
+        opacity: 0.85;
+        transform: translateZ(-55px);
+        animation: shuttlePatrolB 30s linear infinite;
+      }
+
+      .thruster-flame {
+        transform-origin: 18px 22px;
+        animation: flameFlicker 0.14s ease-in-out infinite alternate;
+      }
+
+      /* =========================================================
+       5. 3D 立體星球樣式（純圓形柔邊光暈，徹底消除方框截斷）
+       ========================================================= */
+      .planets-layer {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        pointer-events: none;
+      }
+
+      .planet-node {
+        position: absolute;
+        left: var(--px);
+        top: var(--py);
+        transform: translate(-50%, -50%) translateZ(var(--pz));
+        transform-style: preserve-3d;
+        z-index: 20;
+        cursor: pointer;
+        pointer-events: auto;
+      }
+
+      .planet-float {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transform-style: preserve-3d;
+        animation: planetFloat var(--float-dur, 5.5s) ease-in-out infinite;
+        animation-delay: var(--float-delay, 0s);
+      }
+
+      .planet-visual {
+        position: relative;
+        width: calc(var(--size) * var(--planet-scale));
+        height: calc(var(--size) * var(--planet-scale));
+        transform-style: preserve-3d;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      /* 懸停時放大前進（不使用 filter，避免 3D 層被瀏覽器壓平並切出方框） */
+      .planet-node:hover .planet-visual,
+      .planet-node:focus-visible .planet-visual {
+        transform: scale(1.13) translateZ(26px);
+      }
+
+      /* 獨立圓形柔邊光暈層（純徑向漸層，100% 圓弧羽化、永不出現硬方邊） */
+      .planet-aura {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 240%;
+        height: 240%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          var(--glow-color) 0%,
+          var(--glow-soft) 34%,
+          transparent 68%
+        );
+        transform: translate(-50%, -50%) scale(0.88);
+        opacity: 0.62;
+        pointer-events: none;
+        z-index: 0;
+        transition:
+          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.38s ease;
+      }
+
+      .planet-node:hover .planet-aura,
+      .planet-node:focus-visible .planet-aura {
+        transform: translate(-50%, -50%) scale(1.22);
+        opacity: 1;
+      }
+
+      /* 立體球體本體（僅保留內陰影塑造立體球感，外發光交由上方圓形光暈層負責） */
+      .planet-sphere {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        background: var(--sphere-bg);
+        box-shadow:
+          inset -18px -20px 32px rgba(0, 0, 0, 0.58),
+          inset 10px 10px 22px rgba(255, 255, 255, 0.34);
+        overflow: hidden;
+        transition: box-shadow 0.35s ease;
+      }
+
+      .planet-node:hover .planet-sphere,
+      .planet-node:focus-visible .planet-sphere {
+        box-shadow:
+          inset -14px -16px 26px rgba(0, 0, 0, 0.45),
+          inset 14px 14px 30px rgba(255, 255, 255, 0.56);
+      }
+
+      /* 星球表面微光紋理與高光 */
+      .planet-sphere::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: repeating-linear-gradient(
+          -18deg,
+          rgba(255, 255, 255, 0.08) 0px,
+          rgba(255, 255, 255, 0.08) 8px,
+          transparent 8px,
+          transparent 22px
+        );
+        opacity: 0.55;
+        border-radius: 50%;
+      }
+
+      .planet-sphere::after {
+        content: "";
+        position: absolute;
+        top: 12%;
+        left: 16%;
+        width: 34%;
+        height: 22%;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.58) 0%,
+          transparent 72%
+        );
+        transform: rotate(-26deg);
+      }
+
+      /* 3D 傾斜軌道光環（移除外陰影，避免被裁切出方形光塊） */
+      .planet-ring {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 168%;
+        height: 168%;
+        border-radius: 50%;
+        border: 4px solid var(--ring-color);
+        transform: translate(-50%, -50%) rotateZ(var(--tilt-z)) rotateX(74deg);
+        pointer-events: none;
+      }
+
+      .planet-ring.back {
+        z-index: 1;
+        clip-path: inset(0 0 50% 0);
+        opacity: 0.68;
+      }
+
+      .planet-ring.front {
+        z-index: 3;
+        clip-path: inset(50% 0 0 0);
+        opacity: 0.96;
+      }
+
+      /* 星球名稱標籤 */
+      .planet-label {
+        margin-top: 18px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(8, 14, 30, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(8px);
+        text-align: center;
+        white-space: nowrap;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        transition:
+          transform 0.3s ease,
+          border-color 0.3s ease,
+          background 0.3s ease;
+      }
+
+      .planet-node:hover .planet-label {
+        transform: translateY(4px) scale(1.05);
+        border-color: var(--ring-color);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .planet-name {
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #ffffff;
+      }
+
+      .planet-sub {
+        font-size: 0.72rem;
+        color: var(--text-sub);
+        margin-top: 2px;
+      }
+
+      /* =========================================================
+       6. 底部操作提示條
+       ========================================================= */
+      .hint-bar {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 80;
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: rgba(10, 17, 36, 0.55);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        backdrop-filter: blur(10px);
+        font-size: 0.8rem;
+        color: var(--text-sub);
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      /* =========================================================
+       7. 玻璃擬態星球介紹彈窗
+       ========================================================= */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: rgba(3, 7, 18, 0.62);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.3s ease,
+          visibility 0.3s ease;
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-card {
+        position: relative;
+        width: min(470px, 100%);
+        padding: 28px 26px 24px;
+        border-radius: 24px;
+        background: linear-gradient(
+          155deg,
+          rgba(18, 28, 54, 0.88),
+          rgba(10, 15, 34, 0.92)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+        transform: translateY(20px) scale(0.95);
+        transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translateY(0) scale(1);
+      }
+
+      .modal-close {
+        position: absolute;
+        top: 16px;
+        right: 16px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f8fafc;
+        font-size: 1.25rem;
+        line-height: 1;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .modal-close:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: rotate(90deg);
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        margin-bottom: 18px;
+      }
+
+      .modal-orb {
+        width: 66px;
+        height: 66px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        box-shadow:
+          inset -10px -12px 18px rgba(0, 0, 0, 0.55),
+          0 0 26px rgba(255, 255, 255, 0.25);
+      }
+
+      .modal-badge {
+        display: inline-block;
+        font-size: 0.74rem;
+        font-weight: 700;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.12);
+        color: #e2e8f0;
+        margin-bottom: 6px;
+      }
+
+      .modal-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+      }
+
+      .modal-subtitle {
+        font-size: 0.88rem;
+        color: var(--text-sub);
+        margin-top: 2px;
+      }
+
+      .modal-desc {
+        font-size: 0.96rem;
+        line-height: 1.75;
+        color: #e2e8f0;
+        margin-bottom: 18px;
+      }
+
+      .modal-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 24px;
+      }
+
+      .modal-tag {
+        font-size: 0.78rem;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: #cbd5e1;
+      }
+
+      .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+      }
+
+      .btn-secondary {
+        padding: 11px 18px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.07);
+        color: #e2e8f0;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s ease;
+      }
+
+      .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.16);
+      }
+
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 11px 22px;
+        border-radius: 12px;
+        text-decoration: none;
+        background: linear-gradient(135deg, #38bdf8, #6366f1);
+        color: #ffffff;
+        font-size: 0.95rem;
+        font-weight: 700;
+        box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 28px rgba(56, 189, 248, 0.5);
+      }
+
+      /* =========================================================
+       8. 動畫關鍵影格
+       ========================================================= */
+      @keyframes pulseGlow {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.6;
+          transform: scale(0.85);
+        }
+      }
+
+      @keyframes driftSlow {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(3%, -3%) scale(1.08);
+        }
+      }
+
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.28;
+          transform: scale(0.85);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.25);
+        }
+      }
+
+      @keyframes shoot {
+        0% {
+          opacity: 0;
+          transform: translate(0, 0) rotate(-28deg);
+        }
+        4% {
+          opacity: 1;
+        }
+        18% {
+          opacity: 0;
+          transform: translate(-420px, 230px) rotate(-28deg);
+        }
+        100% {
+          opacity: 0;
+          transform: translate(-420px, 230px) rotate(-28deg);
+        }
+      }
+
+      @keyframes stationSpin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+
+      @keyframes stationBob {
+        0%,
+        100% {
+          translate: 0 0;
+        }
+        50% {
+          translate: 0 -10px;
+        }
+      }
+
+      @keyframes beaconBlink {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      @keyframes flameFlicker {
+        0% {
+          transform: scaleX(0.82) scaleY(0.9);
+          opacity: 0.85;
+        }
+        100% {
+          transform: scaleX(1.28) scaleY(1.1);
+          opacity: 1;
+        }
+      }
+
+      @keyframes shuttlePatrolA {
+        0% {
+          left: -12%;
+          top: 82%;
+          transform: translateZ(45px) rotate(-24deg);
+        }
+        50% {
+          left: 52%;
+          top: 44%;
+          transform: translateZ(65px) rotate(-20deg);
+        }
+        100% {
+          left: 112%;
+          top: 14%;
+          transform: translateZ(45px) rotate(-24deg);
+        }
+      }
+
+      @keyframes shuttlePatrolB {
+        0% {
+          left: 112%;
+          top: 52%;
+          transform: translateZ(-55px) scaleX(-1) rotate(-14deg);
+        }
+        50% {
+          left: 48%;
+          top: 38%;
+          transform: translateZ(-35px) scaleX(-1) rotate(-10deg);
+        }
+        100% {
+          left: -12%;
+          top: 24%;
+          transform: translateZ(-55px) scaleX(-1) rotate(-14deg);
+        }
+      }
+
+      @keyframes planetFloat {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-11px);
+        }
+      }
+
+      /* =========================================================
+       9. 響應式設計（平板與手機適配，避免重疊與遮擋）
+       ========================================================= */
+      @media (max-width: 900px) {
+        :root {
+          --planet-scale: 0.78;
+        }
+        .brand-sub {
+          display: none;
+        }
+        .space-station-wrap {
+          width: 110px;
+          height: 110px;
+          left: 86%;
+          top: 26%;
+        }
+      }
+
+      @media (max-width: 600px) {
+        :root {
+          --planet-scale: 0.56;
+        }
+        .top-bar {
+          top: 10px;
+          padding: 9px 12px;
+          gap: 8px;
+          justify-content: center;
+        }
+        .brand {
+          width: 100%;
+          justify-content: center;
+        }
+        .controls-group {
+          justify-content: center;
+        }
+        .ctrl-btn {
+          font-size: 0.75rem;
+          padding: 5px 8px;
+        }
+        .planet-label {
+          margin-top: 10px;
+          padding: 4px 10px;
+        }
+        .planet-name {
+          font-size: 0.8rem;
+        }
+        .planet-sub {
+          font-size: 0.65rem;
+        }
+        .space-station-wrap {
+          width: 84px;
+          height: 84px;
+          left: 84%;
+          top: 28%;
+        }
+        .hint-bar {
+          font-size: 0.72rem;
+          padding: 6px 12px;
+        }
+      }
+    </style>
+  </head>
+  <body data-theme="midnight">
+    <!-- ==================== 頂部控制列 ==================== -->
+    <header class="top-bar" aria-label="房仲宇宙控制列">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-title"
+          >房仲宇宙<span class="brand-sub">Real Estate Cosmos</span></span
+        >
+      </div>
+
+      <div class="controls-group">
+        <!-- 四種光影時段切換 -->
+        <div class="theme-switcher" role="group" aria-label="宇宙光影時段">
+          <button class="ctrl-btn" data-theme-btn="dawn" type="button">
+            晨光星雲
+          </button>
+          <button class="ctrl-btn" data-theme-btn="day" type="button">
+            白晝星域
+          </button>
+          <button class="ctrl-btn" data-theme-btn="dusk" type="button">
+            暮色星河
+          </button>
+          <button
+            class="ctrl-btn active"
+            data-theme-btn="midnight"
+            type="button"
+          >
+            午夜銀河
+          </button>
+        </div>
+
+        <!-- 內建 Web Audio API 音效開關（預設關閉） -->
+        <button
+          id="soundToggleBtn"
+          class="ctrl-btn action-btn"
+          type="button"
+          aria-pressed="false"
+        >
+          🔇 音效：關
+        </button>
+
+        <!-- 重置 3D 視角按鈕 -->
+        <button id="resetViewBtn" class="ctrl-btn action-btn" type="button">
+          ↺ 重置視角
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 3D 深空星系主舞台 ==================== -->
+    <main id="universeViewport" class="universe-viewport">
+      <div id="universeStage" class="universe-stage">
+        <!-- 星雲背景層 -->
+        <div class="nebula-layer" aria-hidden="true">
+          <div class="nebula nebula-a"></div>
+          <div class="nebula nebula-b"></div>
+          <div class="nebula nebula-c"></div>
+        </div>
+
+        <!-- 動態星點層（由 JS 生成多景深星星） -->
+        <div id="starsLayer" class="stars-layer" aria-hidden="true"></div>
+
+        <!-- 虛線軌道與流星點綴 -->
+        <div class="orbit-guides" aria-hidden="true">
+          <div class="orbit-ellipse orbit-1"></div>
+          <div class="orbit-ellipse orbit-2"></div>
+          <div class="shooting-star s1"></div>
+          <div class="shooting-star s2"></div>
+        </div>
+
+        <!-- 內嵌 SVG 裝飾：立體風格太空站（含太陽能板、對接艙與閃爍訊號燈） -->
+        <div class="space-station-wrap" aria-hidden="true">
+          <svg
+            class="space-station-svg"
+            viewBox="0 0 180 180"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="solarPanel" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="50%" stop-color="#1d4ed8" />
+                <stop offset="100%" stop-color="#0f172a" />
+              </linearGradient>
+              <linearGradient id="hullMetal" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f8fafc" />
+                <stop offset="55%" stop-color="#94a3b8" />
+                <stop offset="100%" stop-color="#334155" />
+              </linearGradient>
+            </defs>
+            <!-- 主桁架 -->
+            <rect x="24" y="86" width="132" height="8" rx="4" fill="#64748b" />
+            <!-- 左側雙太陽能板 -->
+            <rect
+              x="14"
+              y="42"
+              width="32"
+              height="40"
+              rx="3"
+              fill="url(#solarPanel)"
+              stroke="#7dd3fc"
+              stroke-width="1.5"
+            />
+            <line
+              x1="30"
+              y1="42"
+              x2="30"
+              y2="82"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <line
+              x1="14"
+              y1="62"
+              x2="46"
+              y2="62"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <rect
+              x="14"
+              y="98"
+              width="32"
+              height="40"
+              rx="3"
+              fill="url(#solarPanel)"
+              stroke="#7dd3fc"
+              stroke-width="1.5"
+            />
+            <line
+              x1="30"
+              y1="98"
+              x2="30"
+              y2="138"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <line
+              x1="14"
+              y1="118"
+              x2="46"
+              y2="118"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <!-- 右側雙太陽能板 -->
+            <rect
+              x="134"
+              y="42"
+              width="32"
+              height="40"
+              rx="3"
+              fill="url(#solarPanel)"
+              stroke="#7dd3fc"
+              stroke-width="1.5"
+            />
+            <line
+              x1="150"
+              y1="42"
+              x2="150"
+              y2="82"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <line
+              x1="134"
+              y1="62"
+              x2="166"
+              y2="62"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <rect
+              x="134"
+              y="98"
+              width="32"
+              height="40"
+              rx="3"
+              fill="url(#solarPanel)"
+              stroke="#7dd3fc"
+              stroke-width="1.5"
+            />
+            <line
+              x1="150"
+              y1="98"
+              x2="150"
+              y2="138"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <line
+              x1="134"
+              y1="118"
+              x2="166"
+              y2="118"
+              stroke="#bae6fd"
+              stroke-opacity="0.45"
+            />
+            <!-- 外環居住模組 -->
+            <circle
+              cx="90"
+              cy="90"
+              r="34"
+              stroke="url(#hullMetal)"
+              stroke-width="9"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r="34"
+              stroke="#e2e8f0"
+              stroke-width="1.2"
+              stroke-dasharray="6 5"
+            />
+            <!-- 中央對接艙 -->
+            <circle
+              cx="90"
+              cy="90"
+              r="15"
+              fill="url(#hullMetal)"
+              stroke="#f8fafc"
+              stroke-width="1.5"
+            />
+            <circle
+              cx="90"
+              cy="90"
+              r="6"
+              fill="#0f172a"
+              stroke="#38bdf8"
+              stroke-width="1.5"
+            />
+            <!-- 上下通訊天線與閃爍訊號燈 -->
+            <line
+              x1="90"
+              y1="52"
+              x2="90"
+              y2="30"
+              stroke="#cbd5e1"
+              stroke-width="2"
+            />
+            <circle
+              class="station-beacon"
+              cx="90"
+              cy="28"
+              r="4"
+              fill="#38bdf8"
+            />
+            <line
+              x1="90"
+              y1="128"
+              x2="90"
+              y2="148"
+              stroke="#cbd5e1"
+              stroke-width="2"
+            />
+            <circle
+              class="station-beacon-2"
+              cx="90"
+              cy="150"
+              r="3.5"
+              fill="#fb7185"
+            />
+          </svg>
+        </div>
+
+        <!-- 內嵌 SVG 裝飾：兩艘巡航太空梭（含機尾噴射火焰動畫） -->
+        <div class="shuttle-track" aria-hidden="true">
+          <!-- 太空梭 1（前景巡航） -->
+          <svg
+            class="shuttle shuttle-1"
+            viewBox="0 0 110 56"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="flameA" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+                <stop offset="45%" stop-color="#fb923c" />
+                <stop offset="100%" stop-color="#fef08a" />
+              </linearGradient>
+              <linearGradient id="shuttleBodyA" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="70%" stop-color="#cbd5e1" />
+                <stop offset="100%" stop-color="#64748b" />
+              </linearGradient>
+            </defs>
+            <!-- 噴射火焰 -->
+            <path
+              class="thruster-flame"
+              d="M2 28 C12 20, 22 22, 30 28 C22 34, 12 36, 2 28 Z"
+              fill="url(#flameA)"
+            />
+            <!-- 機翼 -->
+            <path d="M36 24 L26 8 L58 21 Z" fill="#94a3b8" />
+            <path d="M36 32 L26 48 L58 35 Z" fill="#64748b" />
+            <!-- 機身 -->
+            <path
+              d="M28 21 L76 20 C90 20, 102 24, 106 28 C102 32, 90 36, 76 36 L28 35 Z"
+              fill="url(#shuttleBodyA)"
+            />
+            <!-- 駕駛艙玻璃 -->
+            <path
+              d="M74 23 C84 23, 91 25, 94 28 C91 31, 84 33, 74 33 Z"
+              fill="#0ea5e9"
+            />
+            <!-- 機身條紋 -->
+            <rect
+              x="42"
+              y="26.5"
+              width="24"
+              height="3"
+              rx="1.5"
+              fill="#38bdf8"
+            />
+          </svg>
+
+          <!-- 太空梭 2（遠景反向巡航） -->
+          <svg
+            class="shuttle shuttle-2"
+            viewBox="0 0 110 56"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <defs>
+              <linearGradient id="flameB" x1="0" y1="0.5" x2="1" y2="0.5">
+                <stop offset="0%" stop-color="#c084fc" stop-opacity="0" />
+                <stop offset="50%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#e0f2fe" />
+              </linearGradient>
+            </defs>
+            <path
+              class="thruster-flame"
+              d="M4 28 C13 22, 22 23, 30 28 C22 33, 13 34, 4 28 Z"
+              fill="url(#flameB)"
+            />
+            <path d="M36 24 L28 10 L58 21 Z" fill="#94a3b8" />
+            <path d="M36 32 L28 46 L58 35 Z" fill="#64748b" />
+            <path
+              d="M28 21 L76 20 C90 20, 102 24, 106 28 C102 32, 90 36, 76 36 L28 35 Z"
+              fill="#e2e8f0"
+            />
+            <path
+              d="M74 23 C84 23, 91 25, 94 28 C91 31, 84 33, 74 33 Z"
+              fill="#818cf8"
+            />
+          </svg>
+        </div>
+
+        <!-- 星球互動層（由下方 JavaScript 陣列自動生成） -->
+        <div id="planetsLayer" class="planets-layer"></div>
+      </div>
+    </main>
+
+    <!-- 底部操作提示 -->
+    <div class="hint-bar">
+      ✨ 移動滑鼠或拖曳畫面感受 3D 視差・點擊任意星球展開導覽
+    </div>
+
+    <!-- ==================== 玻璃擬態星球介紹彈窗 ==================== -->
+    <div
+      id="planetModal"
+      class="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modalTitle"
+    >
+      <div class="modal-card">
+        <button
+          id="modalCloseBtn"
+          class="modal-close"
+          type="button"
+          aria-label="關閉視窗"
+        >
+          ×
+        </button>
+        <div class="modal-header">
+          <div id="modalOrb" class="modal-orb"></div>
+          <div>
+            <span id="modalBadge" class="modal-badge"></span>
+            <h2 id="modalTitle" class="modal-title"></h2>
+            <p id="modalSubtitle" class="modal-subtitle"></p>
+          </div>
+        </div>
+        <p id="modalDesc" class="modal-desc"></p>
+        <div id="modalTags" class="modal-tags"></div>
+        <div class="modal-actions">
+          <button id="modalCancelBtn" class="btn-secondary" type="button">
+            繼續探索星系
+          </button>
+          <a id="modalLink" class="btn-primary" href="#">登上此星球 →</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /* =========================================================
+       1. 集中管理星球資料陣列（未來只需新增一筆物件即可長出新星球）
+       - size：星球直徑（px），四顆依序呈現明顯的大小遞減層次
+       - x / y：舞台百分比座標（已避開頂部控制列與彼此重疊）
+       - z：3D 景深位置（px，保持正值確保滑鼠永遠能準確感應）
+       ========================================================= */
+      const PLANETS = [
+        {
+          id: "planet-1",
+          badge: "主星・01 號行星",
+          name: "房仲的家",
+          subtitle: "溫暖基地・品牌故事與服務理念",
+          size: 168,
+          x: 24,
+          y: 54,
+          z: 75,
+          tiltZ: -16,
+          floatDur: 6.2,
+          floatDelay: 0,
+          sphereBg:
+            "radial-gradient(circle at 30% 28%, #fde68a 0%, #f59e0b 38%, #c2410c 78%, #451a03 100%)",
+          glowColor: "rgba(251, 146, 60, 0.72)",
+          glowSoft: "rgba(251, 146, 60, 0.24)",
+          ringColor: "rgba(253, 224, 71, 0.82)",
+          desc: "歡迎來到房仲宇宙的核心母星！這裡記錄著我們守護每個成家夢想的初心、專業房仲顧問團隊介紹，以及透明安心的購屋與租屋服務流程。",
+          tags: ["品牌初心", "專業團隊", "安心成家", "聯絡我們"],
+          url: "planet1.html",
+        },
+        {
+          id: "planet-2",
+          badge: "次星・02 號行星",
+          name: "待售物件",
+          subtitle: "精選星系好宅・即時房源探索",
+          size: 132,
+          x: 55,
+          y: 37,
+          z: 45,
+          tiltZ: 14,
+          floatDur: 5.4,
+          floatDelay: -1.4,
+          sphereBg:
+            "radial-gradient(circle at 30% 28%, #bae6fd 0%, #38bdf8 36%, #1d4ed8 76%, #0f172a 100%)",
+          glowColor: "rgba(56, 189, 248, 0.72)",
+          glowSoft: "rgba(56, 189, 248, 0.24)",
+          ringColor: "rgba(125, 211, 252, 0.84)",
+          desc: "匯集星系中嚴選的優質待售物件，從都會景觀宅、溫馨親子三房到高潛力透天厝，提供坪數、屋齡、生活機能與預算篩選，快速找到理想的家。",
+          tags: ["精選房源", "條件篩選", "實景亮點", "預約賞屋"],
+          url: "planet2.html",
+        },
+        {
+          id: "planet-3",
+          badge: "衛星・03 號行星",
+          name: "格局圖",
+          subtitle: "空間透視・動線規劃與坪效解析",
+          size: 102,
+          x: 75,
+          y: 64,
+          z: 22,
+          tiltZ: -20,
+          floatDur: 4.9,
+          floatDelay: -2.6,
+          sphereBg:
+            "radial-gradient(circle at 30% 28%, #a7f3d0 0%, #10b981 38%, #047857 76%, #022c22 100%)",
+          glowColor: "rgba(16, 185, 129, 0.72)",
+          glowSoft: "rgba(16, 185, 129, 0.24)",
+          ringColor: "rgba(110, 231, 183, 0.84)",
+          desc: "深入解析各式經典室內格局圖！帶你看懂採光面、通風動線、樑柱位置與收納配置，買房前先在腦中模擬未來每一天的舒適生活。",
+          tags: ["平面配置", "採光動線", "坪效分析", "裝潢靈感"],
+          url: "planet3.html",
+        },
+        {
+          id: "planet-4",
+          badge: "小行星・04 號行星",
+          name: "遊戲室",
+          subtitle: "趣味互動・買房小測驗與小遊戲",
+          size: 78,
+          x: 44,
+          y: 74,
+          z: 6,
+          tiltZ: 19,
+          floatDur: 4.4,
+          floatDelay: -0.9,
+          sphereBg:
+            "radial-gradient(circle at 30% 28%, #f5d0fe 0%, #c084fc 38%, #7e22ce 76%, #2e1065 100%)",
+          glowColor: "rgba(192, 132, 252, 0.74)",
+          glowSoft: "rgba(192, 132, 252, 0.25)",
+          ringColor: "rgba(232, 121, 249, 0.85)",
+          desc: "看房看累了嗎？歡迎登陸最輕鬆好玩的房仲遊戲室！透過互動小遊戲與購屋知識挑戰，邊玩邊累積看屋神功，還能測試你的命定理想宅類型。",
+          tags: ["互動小遊戲", "購屋小測驗", "趣味排行", "放鬆紓壓"],
+          url: "planet4.html",
+        },
+      ];
+
+      /* =========================================================
+       2. 內建 Web Audio API 太空音效引擎（零外部音檔）
+       ========================================================= */
+      class CosmicAudioEngine {
+        constructor() {
+          this.enabled = false;
+          this.ctx = null;
+          this.masterGain = null;
+          this.ambientStarted = false;
+          this.lastHoverTime = 0;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return false;
+            this.ctx = new AudioCtx();
+            this.masterGain = this.ctx.createGain();
+            this.masterGain.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+            this.masterGain.connect(this.ctx.destination);
+          }
+          if (this.ctx.state === "suspended") {
+            this.ctx.resume();
+          }
+          if (!this.ambientStarted) {
+            this.startAmbientDrone();
+            this.ambientStarted = true;
+          }
+          return true;
+        }
+
+        startAmbientDrone() {
+          const now = this.ctx.currentTime;
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = "lowpass";
+          filter.frequency.setValueAtTime(210, now);
+          filter.Q.setValueAtTime(1.2, now);
+
+          const droneGain = this.ctx.createGain();
+          droneGain.gain.setValueAtTime(0.24, now);
+
+          const osc1 = this.ctx.createOscillator();
+          osc1.type = "sine";
+          osc1.frequency.setValueAtTime(55, now);
+
+          const osc2 = this.ctx.createOscillator();
+          osc2.type = "triangle";
+          osc2.frequency.setValueAtTime(82.41, now);
+
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+          lfo.frequency.setValueAtTime(0.09, now);
+          lfoGain.gain.setValueAtTime(70, now);
+          lfo.connect(lfoGain);
+          lfoGain.connect(filter.frequency);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(droneGain);
+          droneGain.connect(this.masterGain);
+
+          osc1.start(now);
+          osc2.start(now);
+          lfo.start(now);
+        }
+
+        toggle() {
+          if (!this.enabled) {
+            if (!this.init()) return false;
+            this.enabled = true;
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(
+              Math.max(this.masterGain.gain.value, 0.0001),
+              now,
+            );
+            this.masterGain.gain.exponentialRampToValueAtTime(0.42, now + 0.45);
+            this.playThemeSwitch();
+          } else {
+            this.enabled = false;
+            const now = this.ctx.currentTime;
+            this.masterGain.gain.cancelScheduledValues(now);
+            this.masterGain.gain.setValueAtTime(
+              Math.max(this.masterGain.gain.value, 0.0001),
+              now,
+            );
+            this.masterGain.gain.exponentialRampToValueAtTime(
+              0.0001,
+              now + 0.3,
+            );
+          }
+          return this.enabled;
+        }
+
+        playHover() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          if (now - this.lastHoverTime < 0.12) return;
+          this.lastHoverTime = now;
+
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(640, now);
+          osc.frequency.exponentialRampToValueAtTime(920, now + 0.13);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.2);
+        }
+
+        playPlanetClick() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [523.25, 783.99].forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = idx === 0 ? "sine" : "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+
+            gain.gain.setValueAtTime(0.0001, now + idx * 0.05);
+            gain.gain.linearRampToValueAtTime(0.11, now + idx * 0.05 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(
+              0.0001,
+              now + idx * 0.05 + 0.36,
+            );
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(now + idx * 0.05);
+            osc.stop(now + idx * 0.05 + 0.4);
+          });
+        }
+
+        playThemeSwitch() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          [392.0, 587.33, 783.99].forEach((freq, i) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const start = now + i * 0.055;
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, start);
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.linearRampToValueAtTime(0.08, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.28);
+
+            osc.connect(gain);
+            gain.connect(this.masterGain);
+            osc.start(start);
+            osc.stop(start + 0.32);
+          });
+        }
+
+        playSoftTap() {
+          if (!this.enabled || !this.ctx) return;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(280, now + 0.12);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.masterGain);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        }
+      }
+
+      const cosmicAudio = new CosmicAudioEngine();
+
+      /* =========================================================
+       3. 動態渲染背景星點與所有星球
+       ========================================================= */
+      function renderStars() {
+        const starsLayer = document.getElementById("starsLayer");
+        const starCount = window.innerWidth < 600 ? 75 : 130;
+        const frag = document.createDocumentFragment();
+
+        for (let i = 0; i < starCount; i++) {
+          const star = document.createElement("span");
+          star.className = "star";
+          const size = (Math.random() * 2.4 + 0.9).toFixed(1);
+          const depth = Math.floor(Math.random() * 240 - 200);
+          star.style.width = `${size}px`;
+          star.style.height = `${size}px`;
+          star.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          star.style.top = `${(Math.random() * 100).toFixed(2)}%`;
+          star.style.transform = `translateZ(${depth}px)`;
+          star.style.setProperty(
+            "--twinkle-dur",
+            `${(Math.random() * 3.5 + 2).toFixed(2)}s`,
+          );
+          star.style.setProperty(
+            "--twinkle-delay",
+            `${(Math.random() * 4).toFixed(2)}s`,
+          );
+          frag.appendChild(star);
+        }
+        starsLayer.appendChild(frag);
+      }
+
+      function renderPlanets() {
+        const planetsLayer = document.getElementById("planetsLayer");
+        planetsLayer.innerHTML = "";
+
+        PLANETS.forEach((planet) => {
+          const node = document.createElement("div");
+          node.className = "planet-node";
+          node.tabIndex = 0;
+          node.setAttribute("role", "button");
+          node.setAttribute("aria-label", `開啟 ${planet.name} 介紹`);
+
+          node.style.setProperty("--px", `${planet.x}%`);
+          node.style.setProperty("--py", `${planet.y}%`);
+          node.style.setProperty("--pz", `${planet.z}px`);
+          node.style.setProperty("--size", `${planet.size}px`);
+          node.style.setProperty("--tilt-z", `${planet.tiltZ}deg`);
+          node.style.setProperty("--float-dur", `${planet.floatDur}s`);
+          node.style.setProperty("--float-delay", `${planet.floatDelay}s`);
+          node.style.setProperty("--sphere-bg", planet.sphereBg);
+          node.style.setProperty("--glow-color", planet.glowColor);
+          node.style.setProperty("--glow-soft", planet.glowSoft);
+          node.style.setProperty("--ring-color", planet.ringColor);
+
+          node.innerHTML = `
+          <div class="planet-float">
+            <div class="planet-visual">
+              <div class="planet-aura"></div>
+              <div class="planet-ring back"></div>
+              <div class="planet-sphere"></div>
+              <div class="planet-ring front"></div>
+            </div>
+            <div class="planet-label">
+              <div class="planet-name">${planet.name}</div>
+              <div class="planet-sub">${planet.subtitle}</div>
+            </div>
+          </div>
+        `;
+
+          node.addEventListener("mouseenter", () => cosmicAudio.playHover());
+
+          node.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openPlanetModal(planet);
+          });
+          node.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              openPlanetModal(planet);
+            }
+          });
+
+          planetsLayer.appendChild(node);
+        });
+      }
+
+      /* =========================================================
+       4. 3D 滑鼠視差與手機觸控拖曳控制
+       ========================================================= */
+      const viewport = document.getElementById("universeViewport");
+      const stage = document.getElementById("universeStage");
+
+      let targetRotX = 0;
+      let targetRotY = 0;
+      let currentRotX = 0;
+      let currentRotY = 0;
+      let isPointerDragging = false;
+      let dragStartX = 0;
+      let dragStartY = 0;
+      let baseRotX = 0;
+      let baseRotY = 0;
+
+      viewport.addEventListener("mousemove", (e) => {
+        if (isPointerDragging) {
+          const dx = e.clientX - dragStartX;
+          const dy = e.clientY - dragStartY;
+          targetRotY = Math.max(-22, Math.min(22, baseRotY + dx * 0.08));
+          targetRotX = Math.max(-16, Math.min(16, baseRotX - dy * 0.08));
+          return;
+        }
+        const normX = (e.clientX / window.innerWidth - 0.5) * 2;
+        const normY = (e.clientY / window.innerHeight - 0.5) * 2;
+        targetRotY = normX * 12;
+        targetRotX = -normY * 9;
+      });
+
+      viewport.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".planet-node")) return;
+        isPointerDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        baseRotX = targetRotX;
+        baseRotY = targetRotY;
+      });
+
+      window.addEventListener("mouseup", () => {
+        isPointerDragging = false;
+      });
+
+      viewport.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.target.closest(".planet-node") || e.touches.length !== 1)
+            return;
+          isPointerDragging = true;
+          dragStartX = e.touches[0].clientX;
+          dragStartY = e.touches[0].clientY;
+          baseRotX = targetRotX;
+          baseRotY = targetRotY;
+        },
+        { passive: true },
+      );
+
+      viewport.addEventListener(
+        "touchmove",
+        (e) => {
+          if (!isPointerDragging || e.touches.length !== 1) return;
+          const dx = e.touches[0].clientX - dragStartX;
+          const dy = e.touches[0].clientY - dragStartY;
+          targetRotY = Math.max(-22, Math.min(22, baseRotY + dx * 0.1));
+          targetRotX = Math.max(-16, Math.min(16, baseRotX - dy * 0.1));
+        },
+        { passive: true },
+      );
+
+      window.addEventListener("touchend", () => {
+        isPointerDragging = false;
+      });
+
+      function animateParallax() {
+        currentRotX += (targetRotX - currentRotX) * 0.08;
+        currentRotY += (targetRotY - currentRotY) * 0.08;
+        stage.style.transform = `rotateX(${currentRotX.toFixed(2)}deg) rotateY(${currentRotY.toFixed(2)}deg)`;
+        requestAnimationFrame(animateParallax);
+      }
+
+      /* =========================================================
+       5. 玻璃擬態星球彈窗互動
+       ========================================================= */
+      const modal = document.getElementById("planetModal");
+      const modalOrb = document.getElementById("modalOrb");
+      const modalBadge = document.getElementById("modalBadge");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalSubtitle = document.getElementById("modalSubtitle");
+      const modalDesc = document.getElementById("modalDesc");
+      const modalTags = document.getElementById("modalTags");
+      const modalLink = document.getElementById("modalLink");
+      const modalCloseBtn = document.getElementById("modalCloseBtn");
+      const modalCancelBtn = document.getElementById("modalCancelBtn");
+
+      function openPlanetModal(planet) {
+        cosmicAudio.playPlanetClick();
+        modalOrb.style.background = planet.sphereBg;
+        modalOrb.style.boxShadow = `inset -10px -12px 18px rgba(0,0,0,0.55), 0 0 28px ${planet.glowColor}`;
+        modalBadge.textContent = planet.badge;
+        modalTitle.textContent = planet.name;
+        modalSubtitle.textContent = planet.subtitle;
+        modalDesc.textContent = planet.desc;
+        modalLink.href = planet.url;
+
+        modalTags.innerHTML = "";
+        planet.tags.forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "modal-tag";
+          span.textContent = `# ${tag}`;
+          modalTags.appendChild(span);
+        });
+
+        modal.classList.add("open");
+      }
+
+      function closePlanetModal() {
+        if (!modal.classList.contains("open")) return;
+        cosmicAudio.playSoftTap();
+        modal.classList.remove("open");
+      }
+
+      modalCloseBtn.addEventListener("click", closePlanetModal);
+      modalCancelBtn.addEventListener("click", closePlanetModal);
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closePlanetModal();
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePlanetModal();
+      });
+
+      /* =========================================================
+       6. 頂部控制列事件（光影切換、音效開關、重置視角）
+       ========================================================= */
+      const themeButtons = document.querySelectorAll("[data-theme-btn]");
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const theme = btn.getAttribute("data-theme-btn");
+          document.body.setAttribute("data-theme", theme);
+          themeButtons.forEach((b) => b.classList.toggle("active", b === btn));
+          cosmicAudio.playThemeSwitch();
+        });
+      });
+
+      const soundToggleBtn = document.getElementById("soundToggleBtn");
+      soundToggleBtn.addEventListener("click", () => {
+        const isOn = cosmicAudio.toggle();
+        soundToggleBtn.textContent = isOn ? "🔊 音效：開" : "🔇 音效：關";
+        soundToggleBtn.classList.toggle("sound-on", isOn);
+        soundToggleBtn.setAttribute("aria-pressed", String(isOn));
+      });
+
+      const resetViewBtn = document.getElementById("resetViewBtn");
+      resetViewBtn.addEventListener("click", () => {
+        targetRotX = 0;
+        targetRotY = 0;
+        baseRotX = 0;
+        baseRotY = 0;
+        cosmicAudio.playSoftTap();
+      });
+
+      /* =========================================================
+       7. 啟動初始化
+       ========================================================= */
+      renderStars();
+      renderPlanets();
+      animateParallax();
+    </script>
+  </body>
+</html>

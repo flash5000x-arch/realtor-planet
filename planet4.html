@@ -1,0 +1,1227 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>房仲遊戲室｜房仲宇宙 04 號行星</title>
+    <style>
+      /* =========================================================
+       1. 星雲霓虹紫玻璃風色彩變數
+       ========================================================= */
+      :root {
+        --bg-top: #090617;
+        --bg-mid: #170e33;
+        --bg-bottom: #261142;
+        --purple-light: #e9d5ff;
+        --purple-main: #a855f7;
+        --purple-deep: #6b21a8;
+        --pink-accent: #f472b6;
+        --gold: #fde047;
+        --green: #34d399;
+        --red: #fb7185;
+        --glass-bg: rgba(20, 14, 44, 0.72);
+        --glass-card: rgba(26, 18, 56, 0.64);
+        --glass-border: rgba(192, 132, 252, 0.28);
+        --text-main: #f8fafc;
+        --text-sub: #cbd5e1;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        min-height: 100dvh;
+        font-family:
+          "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
+          sans-serif;
+        color: var(--text-main);
+        background: linear-gradient(
+          160deg,
+          var(--bg-top) 0%,
+          var(--bg-mid) 52%,
+          var(--bg-bottom) 100%
+        );
+        display: flex;
+        flex-direction: column;
+        overflow-x: hidden;
+        user-select: none;
+      }
+
+      /* 背景星雲光暈 */
+      .cosmic-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .bg-glow {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .glow-1 {
+        width: 62vw;
+        height: 62vw;
+        top: -18vw;
+        right: -12vw;
+        background: radial-gradient(
+          circle,
+          rgba(168, 85, 247, 0.24) 0%,
+          transparent 66%
+        );
+      }
+
+      .glow-2 {
+        width: 56vw;
+        height: 56vw;
+        bottom: -18vw;
+        left: -12vw;
+        background: radial-gradient(
+          circle,
+          rgba(244, 114, 182, 0.18) 0%,
+          transparent 66%
+        );
+      }
+
+      /* =========================================================
+       2. 頂部導覽列
+       ========================================================= */
+      .top-nav {
+        position: sticky;
+        top: 10px;
+        z-index: 90;
+        width: min(1040px, calc(100% - 24px));
+        margin: 10px auto 0;
+        padding: 10px 16px;
+        border-radius: 18px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--purple-light);
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 6px 13px;
+        border-radius: 12px;
+        background: rgba(168, 85, 247, 0.18);
+        border: 1px solid rgba(192, 132, 252, 0.42);
+        transition: all 0.22s ease;
+      }
+
+      .back-btn:hover {
+        background: rgba(168, 85, 247, 0.32);
+        transform: translateX(-2px);
+      }
+
+      .planet-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav-pill {
+        text-decoration: none;
+        color: var(--text-sub);
+        font-size: 0.84rem;
+        font-weight: 600;
+        padding: 6px 11px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+      }
+
+      .nav-pill:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .nav-pill.active {
+        color: #1c082e;
+        background: linear-gradient(
+          135deg,
+          var(--purple-light),
+          var(--purple-main)
+        );
+      }
+
+      /* =========================================================
+       3. 遊戲主容器與 HUD 計分列
+       ========================================================= */
+      .game-wrapper {
+        width: min(860px, calc(100% - 24px));
+        margin: 16px auto 28px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex: 1;
+      }
+
+      .hud-bar {
+        background: var(--glass-card);
+        border: 1px solid var(--glass-border);
+        border-radius: 18px;
+        padding: 12px 18px;
+        backdrop-filter: blur(12px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .hud-stats {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .stat-pill {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(10, 8, 24, 0.65);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        padding: 6px 14px;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        font-weight: 700;
+      }
+
+      .stat-pill .label {
+        color: var(--text-sub);
+        font-size: 0.8rem;
+        font-weight: 600;
+      }
+
+      .val-score {
+        color: var(--gold);
+        font-size: 1.15rem;
+      }
+
+      .val-time {
+        color: #38bdf8;
+        font-size: 1.15rem;
+      }
+
+      .val-time.urgent {
+        color: var(--red);
+        animation: pulse 0.6s infinite alternate;
+      }
+
+      .val-best {
+        color: var(--purple-light);
+      }
+
+      @keyframes pulse {
+        from {
+          transform: scale(1);
+        }
+        to {
+          transform: scale(1.12);
+        }
+      }
+
+      .sound-btn {
+        appearance: none;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        padding: 7px 13px;
+        border-radius: 11px;
+        font-family: inherit;
+        font-size: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .sound-btn:hover {
+        background: rgba(168, 85, 247, 0.28);
+        border-color: var(--purple-main);
+      }
+
+      /* =========================================================
+       4. 遊戲舞台（Canvas + 開始/結束覆蓋層）
+       ========================================================= */
+      .stage-box {
+        position: relative;
+        width: 100%;
+        height: min(68vh, 560px);
+        min-height: 410px;
+        border-radius: 24px;
+        overflow: hidden;
+        background: linear-gradient(
+          180deg,
+          #0b0720 0%,
+          #160e38 65%,
+          #23154d 100%
+        );
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        touch-action: none; /* 防止手機滑動時捲動網頁 */
+      }
+
+      .stage-box.shake {
+        animation: shakeAnim 0.25s ease;
+      }
+
+      @keyframes shakeAnim {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-6px);
+        }
+        75% {
+          transform: translateX(6px);
+        }
+      }
+
+      canvas#gameCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: ew-resize;
+      }
+
+      /* 開始與結算畫面覆蓋層 */
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: rgba(9, 6, 23, 0.82);
+        backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        transition: opacity 0.25s ease;
+      }
+
+      .overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .modal-box {
+        width: min(460px, 100%);
+        background: linear-gradient(
+          155deg,
+          rgba(28, 18, 62, 0.96),
+          rgba(14, 10, 36, 0.98)
+        );
+        border: 1px solid rgba(192, 132, 252, 0.45);
+        border-radius: 24px;
+        padding: 28px 24px;
+        text-align: center;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .badge-tag {
+        align-self: center;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(168, 85, 247, 0.2);
+        border: 1px solid rgba(192, 132, 252, 0.45);
+        color: var(--purple-light);
+      }
+
+      .modal-title {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.04em;
+      }
+
+      .rules-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        text-align: left;
+      }
+
+      .rule-item {
+        padding: 12px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        font-size: 0.86rem;
+        color: var(--text-sub);
+      }
+
+      .rule-item strong {
+        display: block;
+        font-size: 0.96rem;
+        margin-bottom: 3px;
+      }
+
+      .rule-apple strong {
+        color: var(--green);
+      }
+      .rule-guava strong {
+        color: var(--red);
+      }
+
+      .control-hint {
+        font-size: 0.84rem;
+        color: var(--text-sub);
+        line-height: 1.6;
+      }
+
+      .btn-play {
+        appearance: none;
+        border: none;
+        padding: 14px 28px;
+        border-radius: 14px;
+        background: linear-gradient(
+          135deg,
+          var(--purple-light),
+          var(--purple-main),
+          var(--pink-accent)
+        );
+        color: #19072a;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(168, 85, 247, 0.45);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-play:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 32px rgba(168, 85, 247, 0.6);
+      }
+
+      /* 結算數據 */
+      .result-score {
+        font-size: 2.6rem;
+        font-weight: 900;
+        color: var(--gold);
+        line-height: 1.1;
+      }
+
+      .result-msg {
+        font-size: 1.12rem;
+        font-weight: 800;
+        padding: 10px 14px;
+        border-radius: 14px;
+      }
+
+      .result-msg.win {
+        background: rgba(52, 211, 153, 0.18);
+        border: 1px solid rgba(52, 211, 153, 0.45);
+        color: #6ee7b7;
+      }
+
+      .result-msg.try {
+        background: rgba(251, 113, 133, 0.16);
+        border: 1px solid rgba(251, 113, 133, 0.42);
+        color: #fda4af;
+      }
+
+      .result-detail {
+        display: flex;
+        justify-content: center;
+        gap: 18px;
+        font-size: 0.88rem;
+        color: var(--text-sub);
+      }
+
+      .footer-tip {
+        text-align: center;
+        font-size: 0.8rem;
+        color: rgba(203, 213, 225, 0.65);
+        padding-bottom: 12px;
+      }
+
+      @media (max-width: 640px) {
+        .hud-bar {
+          padding: 10px 12px;
+          gap: 8px;
+        }
+        .hud-stats {
+          gap: 8px;
+        }
+        .stat-pill {
+          padding: 5px 10px;
+          font-size: 0.82rem;
+        }
+        .modal-box {
+          padding: 22px 18px;
+        }
+        .modal-title {
+          font-size: 1.4rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 背景光暈 -->
+    <div class="cosmic-bg" aria-hidden="true">
+      <div class="bg-glow glow-1"></div>
+      <div class="bg-glow glow-2"></div>
+    </div>
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <nav class="top-nav" aria-label="星球導覽列">
+      <a class="back-btn" href="index.html">← 返回房仲宇宙</a>
+      <div class="planet-links">
+        <a class="nav-pill" href="planet1.html">01 房仲的家</a>
+        <a class="nav-pill" href="planet2.html">02 待售物件</a>
+        <a class="nav-pill" href="planet3.html">03 格局圖</a>
+        <a class="nav-pill active" href="planet4.html">04 遊戲室</a>
+      </div>
+    </nav>
+
+    <!-- ==================== 遊戲主區塊 ==================== -->
+    <main class="game-wrapper">
+      <!-- 計分與時間列 -->
+      <section class="hud-bar" aria-label="遊戲資訊列">
+        <div class="hud-stats">
+          <div class="stat-pill">
+            <span class="label">目前分數</span>
+            <span class="val-score" id="scoreDisplay">0</span>
+          </div>
+          <div class="stat-pill">
+            <span class="label">剩餘時間</span>
+            <span class="val-time" id="timeDisplay">60s</span>
+          </div>
+          <div class="stat-pill">
+            <span class="label">最高紀錄</span>
+            <span class="val-best" id="bestDisplay">0</span>
+          </div>
+        </div>
+        <button type="button" class="sound-btn" id="soundToggleBtn">
+          🔊 音效：開
+        </button>
+      </section>
+
+      <!-- 遊戲畫布舞台 -->
+      <section class="stage-box" id="stageBox">
+        <canvas id="gameCanvas"></canvas>
+
+        <!-- 開始遊戲覆蓋層 -->
+        <div class="overlay" id="startOverlay">
+          <div class="modal-box">
+            <span class="badge-tag">🪐 04 號行星・房仲遊戲室</span>
+            <h1 class="modal-title">🍎 房仲接蘋果大作戰</h1>
+            <div class="rules-grid">
+              <div class="rule-item rule-apple">
+                <strong>🍎 接到蘋果 +10 分</strong>
+                搶下優質蘋果好宅，衝刺業績高分！
+              </div>
+              <div class="rule-item rule-guava">
+                <strong>🍐 接到芭樂 -10 分</strong>
+                閃避芭樂地雷件，別讓分數被扣掉！
+              </div>
+            </div>
+            <p class="control-hint">
+              ⏱️ 限時 <strong>60 秒</strong>（達
+              <strong>150 分</strong>即過關）<br />
+              📱 手機：手指左右滑動移動房仲 ｜ 💻 電腦：滑鼠移動或按
+              <code>←</code> <code>→</code> 鍵
+            </p>
+            <button type="button" class="btn-play" id="startBtn">
+              開始挑戰 →
+            </button>
+          </div>
+        </div>
+
+        <!-- 遊戲結束結算覆蓋層 -->
+        <div class="overlay hidden" id="endOverlay">
+          <div class="modal-box">
+            <span class="badge-tag">⏱️ 時間到！業績結算</span>
+            <div class="result-score" id="finalScoreText">0 分</div>
+            <div class="result-msg" id="resultMsgBox"></div>
+            <div class="result-detail">
+              <span
+                >🍎 接到蘋果：<strong
+                  id="caughtAppleText"
+                  style="color: #34d399"
+                  >0</strong
+                >
+                顆</span
+              >
+              <span
+                >🍐 誤接芭樂：<strong
+                  id="caughtGuavaText"
+                  style="color: #fb7185"
+                  >0</strong
+                >
+                顆</span
+              >
+            </div>
+            <button type="button" class="btn-play" id="restartBtn">
+              🔄 再玩一次
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer-tip">
+      © 2026 房仲宇宙 Real Estate Cosmos・04 號行星 遊戲室（本遊戲純屬休閒娛樂）
+    </footer>
+
+    <script>
+      /* =========================================================
+       房仲接蘋果大作戰：純原生 Canvas 60fps 互動小遊戲
+       ========================================================= */
+      (() => {
+        const canvas = document.getElementById("gameCanvas");
+        const ctx = canvas.getContext("2d");
+        const stageBox = document.getElementById("stageBox");
+
+        const scoreDisplay = document.getElementById("scoreDisplay");
+        const timeDisplay = document.getElementById("timeDisplay");
+        const bestDisplay = document.getElementById("bestDisplay");
+        const soundToggleBtn = document.getElementById("soundToggleBtn");
+
+        const startOverlay = document.getElementById("startOverlay");
+        const endOverlay = document.getElementById("endOverlay");
+        const startBtn = document.getElementById("startBtn");
+        const restartBtn = document.getElementById("restartBtn");
+
+        const finalScoreText = document.getElementById("finalScoreText");
+        const resultMsgBox = document.getElementById("resultMsgBox");
+        const caughtAppleText = document.getElementById("caughtAppleText");
+        const caughtGuavaText = document.getElementById("caughtGuavaText");
+
+        const BEST_SCORE_KEY = "planet4_apple_best_score_v1";
+        const GAME_DURATION = 60; // 60 秒
+        const PASS_SCORE = 150; // 達標恭喜分數門檻
+
+        let width = 0;
+        let height = 0;
+        let dpr = window.devicePixelRatio || 1;
+
+        // 音效狀態（Web Audio API 純程式碼合成，免外部音檔）
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        function ensureAudio() {
+          if (!soundEnabled) return null;
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) audioCtx = new AC();
+          }
+          if (audioCtx && audioCtx.state === "suspended") {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        }
+
+        function playSound(type) {
+          const ac = ensureAudio();
+          if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.connect(gain);
+          gain.connect(ac.destination);
+
+          if (type === "apple") {
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.exponentialRampToValueAtTime(1046, now + 0.11);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now);
+            osc.stop(now + 0.14);
+          } else if (type === "guava") {
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(210, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.18);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now);
+            osc.stop(now + 0.2);
+          } else if (type === "win") {
+            [523, 659, 784, 1046].forEach((freq, idx) => {
+              const o = ac.createOscillator();
+              const g = ac.createGain();
+              o.type = "triangle";
+              o.connect(g);
+              g.connect(ac.destination);
+              o.frequency.setValueAtTime(freq, now + idx * 0.09);
+              g.gain.setValueAtTime(0.14, now + idx * 0.09);
+              g.gain.exponentialRampToValueAtTime(
+                0.001,
+                now + idx * 0.09 + 0.22,
+              );
+              o.start(now + idx * 0.09);
+              o.stop(now + idx * 0.09 + 0.22);
+            });
+          }
+        }
+
+        soundToggleBtn.addEventListener("click", () => {
+          soundEnabled = !soundEnabled;
+          soundToggleBtn.textContent = soundEnabled
+            ? "🔊 音效：開"
+            : "🔇 音效：關";
+        });
+
+        // 遊戲狀態
+        const game = {
+          running: false,
+          score: 0,
+          bestScore: Number(localStorage.getItem(BEST_SCORE_KEY) || 0),
+          timeLeft: GAME_DURATION,
+          caughtApples: 0,
+          caughtGuavas: 0,
+          items: [],
+          floatTexts: [],
+          stars: [],
+          spawnTimer: 0,
+          lastTimestamp: 0,
+          keys: { left: false, right: false },
+        };
+
+        // 房仲玩家角色
+        const player = {
+          x: 200,
+          y: 350,
+          w: 66,
+          h: 74,
+          speed: 480,
+          mood: "normal", // normal | happy | ouch
+          moodTimer: 0,
+        };
+
+        bestDisplay.textContent = game.bestScore;
+
+        function initStars() {
+          game.stars = [];
+          for (let i = 0; i < 42; i++) {
+            game.stars.push({
+              x: Math.random() * width,
+              y: Math.random() * (height * 0.78),
+              r: Math.random() * 1.8 + 0.6,
+              a: Math.random() * 0.6 + 0.2,
+            });
+          }
+        }
+
+        function resizeCanvas() {
+          const rect = stageBox.getBoundingClientRect();
+          width = rect.width;
+          height = rect.height;
+          dpr = window.devicePixelRatio || 1;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          player.y = height - 48;
+          if (!game.running) {
+            player.x = width / 2;
+          } else {
+            player.x = Math.max(
+              player.w / 2,
+              Math.min(width - player.w / 2, player.x),
+            );
+          }
+          initStars();
+          drawFrame();
+        }
+
+        /* =========================================================
+         繪圖函式：背景、房仲人物、蘋果、芭樂、飄浮文字
+         ========================================================= */
+        function drawBackground() {
+          // 星空
+          game.stars.forEach((s) => {
+            ctx.fillStyle = `rgba(233, 213, 255, ${s.a})`;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          // 底部地面光帶
+          const groundY = height - 18;
+          const grad = ctx.createLinearGradient(0, groundY - 24, 0, height);
+          grad.addColorStop(0, "rgba(168, 85, 247, 0)");
+          grad.addColorStop(1, "rgba(168, 85, 247, 0.34)");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, groundY - 24, width, 42);
+
+          ctx.strokeStyle = "rgba(192, 132, 252, 0.4)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(0, groundY);
+          ctx.lineTo(width, groundY);
+          ctx.stroke();
+
+          // 最後 15 秒加速提示水印
+          if (game.running && game.timeLeft <= 15) {
+            ctx.save();
+            ctx.font = '800 13px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = "rgba(251, 113, 133, 0.75)";
+            ctx.textAlign = "center";
+            ctx.fillText("⚡ 最後 15 秒加速衝刺！", width / 2, 28);
+            ctx.restore();
+          }
+        }
+
+        // 繪製房仲人物（穿西裝打領帶、拿公事籃）
+        function drawAgent() {
+          const cx = player.x;
+          const cy = player.y;
+
+          ctx.save();
+          ctx.translate(cx, cy);
+
+          // 腳底陰影
+          ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
+          ctx.beginPath();
+          ctx.ellipse(0, 30, 26, 7, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 西裝身體
+          ctx.fillStyle = "#1e293b";
+          ctx.strokeStyle = "#94a3b8";
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.roundRect(-22, -6, 44, 34, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          // 白襯衫領口與紅領帶
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.moveTo(-8, -6);
+          ctx.lineTo(8, -6);
+          ctx.lineTo(0, 12);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#f43f5e";
+          ctx.beginPath();
+          ctx.moveTo(-3, -4);
+          ctx.lineTo(3, -4);
+          ctx.lineTo(4, 14);
+          ctx.lineTo(0, 19);
+          ctx.lineTo(-4, 14);
+          ctx.closePath();
+          ctx.fill();
+
+          // 頭部
+          ctx.fillStyle = "#fde68a";
+          ctx.beginPath();
+          ctx.arc(0, -20, 16, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 頭髮
+          ctx.fillStyle = "#1e1b4b";
+          ctx.beginPath();
+          ctx.arc(0, -23, 16, Math.PI * 1.05, Math.PI * 1.95);
+          ctx.fill();
+
+          // 表情（依接到蘋果/芭樂變化）
+          ctx.fillStyle = "#0f172a";
+          if (player.mood === "ouch") {
+            // 皺眉 X 眼
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-8, -22);
+            ctx.lineTo(-4, -18);
+            ctx.moveTo(-4, -22);
+            ctx.lineTo(-8, -18);
+            ctx.moveTo(4, -22);
+            ctx.lineTo(8, -18);
+            ctx.moveTo(8, -22);
+            ctx.lineTo(4, -18);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.arc(0, -11, 4, Math.PI, 0);
+            ctx.stroke();
+          } else {
+            // 眼睛
+            ctx.beginPath();
+            ctx.arc(-5.5, -20, 2.2, 0, Math.PI * 2);
+            ctx.arc(5.5, -20, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+            // 微笑
+            ctx.strokeStyle = "#0f172a";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(
+              0,
+              -15,
+              player.mood === "happy" ? 6 : 4,
+              0.15 * Math.PI,
+              0.85 * Math.PI,
+            );
+            ctx.stroke();
+          }
+
+          // 手中接物金邊托盤（明顯提示接取範圍）
+          ctx.fillStyle = "rgba(253, 224, 71, 0.25)";
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          ctx.roundRect(-34, -4, 68, 12, 6);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // 繪製掉落的蘋果或芭樂
+        function drawFallingItem(item) {
+          ctx.save();
+          ctx.translate(item.x, item.y);
+          ctx.rotate(item.rot);
+
+          if (item.kind === "apple") {
+            // 紅蘋果本體
+            const grad = ctx.createRadialGradient(-5, -5, 3, 0, 0, item.r);
+            grad.addColorStop(0, "#fca5a5");
+            grad.addColorStop(0.45, "#ef4444");
+            grad.addColorStop(1, "#991b1b");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 2, item.r, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 光澤
+            ctx.fillStyle = "rgba(255, 255, 255, 0.45)";
+            ctx.beginPath();
+            ctx.ellipse(-6, -4, 4, 7, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 蒂頭與綠葉
+            ctx.strokeStyle = "#78350f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -item.r + 3);
+            ctx.lineTo(2, -item.r - 6);
+            ctx.stroke();
+
+            ctx.fillStyle = "#22c55e";
+            ctx.beginPath();
+            ctx.ellipse(7, -item.r - 2, 6, 3.5, -0.4, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            // 綠芭樂本體（略橢圓＋凹凸感）
+            const grad = ctx.createRadialGradient(-4, -5, 3, 0, 0, item.r);
+            grad.addColorStop(0, "#d9f99d");
+            grad.addColorStop(0.55, "#65a30d");
+            grad.addColorStop(1, "#365314");
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.ellipse(0, 1, item.r * 0.92, item.r * 1.08, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 芭樂頂端花萼與警戒標記
+            ctx.strokeStyle = "#3f6212";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, -item.r);
+            ctx.lineTo(0, -item.r - 6);
+            ctx.stroke();
+
+            // 標示「芭」字讓玩家一眼辨識
+            ctx.font = '800 13px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = "#ecfccb";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("芭", 0, 2);
+          }
+
+          ctx.restore();
+        }
+
+        // 繪製 +10 / -10 飄浮文字
+        function drawFloatTexts() {
+          game.floatTexts.forEach((ft) => {
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, ft.life);
+            ctx.font = '900 20px "Noto Sans TC", sans-serif';
+            ctx.fillStyle = ft.color;
+            ctx.textAlign = "center";
+            ctx.fillText(ft.text, ft.x, ft.y);
+            ctx.restore();
+          });
+        }
+
+        function drawFrame() {
+          ctx.clearRect(0, 0, width, height);
+          drawBackground();
+          game.items.forEach(drawFallingItem);
+          drawAgent();
+          drawFloatTexts();
+        }
+
+        /* =========================================================
+         遊戲主迴圈邏輯（固定時間步進，不同螢幕刷新率速度一致）
+         ========================================================= */
+        function spawnItem() {
+          const isLate = game.timeLeft <= 15;
+          // 蘋果約 62%，芭樂約 38%
+          const isApple = Math.random() < 0.62;
+          const r = isApple ? 19 : 19;
+          const baseSpeed = isLate ? 230 : 165;
+          const randSpeed = Math.random() * (isLate ? 130 : 100);
+
+          game.items.push({
+            kind: isApple ? "apple" : "guava",
+            x: r + 14 + Math.random() * Math.max(20, width - (r + 14) * 2),
+            y: -r - 10,
+            r,
+            vy: baseSpeed + randSpeed,
+            rot: (Math.random() - 0.5) * 0.4,
+            vrot: (Math.random() - 0.5) * 1.4,
+          });
+        }
+
+        function triggerShake() {
+          stageBox.classList.remove("shake");
+          void stageBox.offsetWidth;
+          stageBox.classList.add("shake");
+        }
+
+        function update(dt) {
+          // 倒數計時
+          game.timeLeft -= dt;
+          if (game.timeLeft <= 0) {
+            game.timeLeft = 0;
+            endGame();
+            return;
+          }
+          const sec = Math.ceil(game.timeLeft);
+          timeDisplay.textContent = `${sec}s`;
+          timeDisplay.classList.toggle("urgent", sec <= 10);
+
+          // 鍵盤左右移動
+          if (game.keys.left) player.x -= player.speed * dt;
+          if (game.keys.right) player.x += player.speed * dt;
+          player.x = Math.max(
+            player.w / 2,
+            Math.min(width - player.w / 2, player.x),
+          );
+
+          // 角色表情恢復
+          if (player.moodTimer > 0) {
+            player.moodTimer -= dt;
+            if (player.moodTimer <= 0) player.mood = "normal";
+          }
+
+          // 生成掉落物（最後 15 秒生成頻率加快）
+          game.spawnTimer -= dt;
+          if (game.spawnTimer <= 0) {
+            spawnItem();
+            game.spawnTimer =
+              game.timeLeft <= 15
+                ? 0.36 + Math.random() * 0.25
+                : 0.52 + Math.random() * 0.36;
+          }
+
+          // 更新掉落物位置與碰撞判斷
+          for (let i = game.items.length - 1; i >= 0; i--) {
+            const it = game.items[i];
+            it.y += it.vy * dt;
+            it.rot += it.vrot * dt;
+
+            // 接取判定區（房仲頭頂到托盤之間）
+            const hitX = Math.abs(it.x - player.x) < 42;
+            const hitY =
+              it.y + it.r >= player.y - 24 && it.y - it.r <= player.y + 18;
+
+            if (hitX && hitY) {
+              if (it.kind === "apple") {
+                game.score += 10;
+                game.caughtApples++;
+                player.mood = "happy";
+                player.moodTimer = 0.35;
+                playSound("apple");
+                game.floatTexts.push({
+                  x: player.x,
+                  y: player.y - 42,
+                  text: "+10",
+                  color: "#34d399",
+                  life: 1,
+                });
+              } else {
+                game.score = Math.max(0, game.score - 10);
+                game.caughtGuavas++;
+                player.mood = "ouch";
+                player.moodTimer = 0.45;
+                playSound("guava");
+                triggerShake();
+                game.floatTexts.push({
+                  x: player.x,
+                  y: player.y - 42,
+                  text: "-10",
+                  color: "#fb7185",
+                  life: 1,
+                });
+              }
+              scoreDisplay.textContent = game.score;
+              game.items.splice(i, 1);
+              continue;
+            }
+
+            // 掉出畫面移除
+            if (it.y - it.r > height + 20) {
+              game.items.splice(i, 1);
+            }
+          }
+
+          // 更新飄浮文字
+          for (let i = game.floatTexts.length - 1; i >= 0; i--) {
+            const ft = game.floatTexts[i];
+            ft.y -= 55 * dt;
+            ft.life -= 1.5 * dt;
+            if (ft.life <= 0) game.floatTexts.splice(i, 1);
+          }
+        }
+
+        function loop(timestamp) {
+          if (!game.running) return;
+          const dt = Math.min(0.05, (timestamp - game.lastTimestamp) / 1000);
+          game.lastTimestamp = timestamp;
+          update(dt);
+          drawFrame();
+          if (game.running) requestAnimationFrame(loop);
+        }
+
+        function startGame() {
+          ensureAudio();
+          game.running = true;
+          game.score = 0;
+          game.timeLeft = GAME_DURATION;
+          game.caughtApples = 0;
+          game.caughtGuavas = 0;
+          game.items = [];
+          game.floatTexts = [];
+          game.spawnTimer = 0.25;
+          player.x = width / 2;
+          player.mood = "normal";
+
+          scoreDisplay.textContent = "0";
+          timeDisplay.textContent = `${GAME_DURATION}s`;
+          timeDisplay.classList.remove("urgent");
+
+          startOverlay.classList.add("hidden");
+          endOverlay.classList.add("hidden");
+
+          game.lastTimestamp = performance.now();
+          requestAnimationFrame(loop);
+        }
+
+        function endGame() {
+          game.running = false;
+          timeDisplay.textContent = "0s";
+          timeDisplay.classList.remove("urgent");
+
+          if (game.score > game.bestScore) {
+            game.bestScore = game.score;
+            localStorage.setItem(BEST_SCORE_KEY, String(game.bestScore));
+            bestDisplay.textContent = game.bestScore;
+          }
+
+          finalScoreText.textContent = `${game.score} 分`;
+          caughtAppleText.textContent = game.caughtApples;
+          caughtGuavaText.textContent = game.caughtGuavas;
+
+          if (game.score >= PASS_SCORE) {
+            resultMsgBox.className = "result-msg win";
+            resultMsgBox.textContent =
+              "🎉 恭喜！你是王牌接蘋果大師，成交滿滿！";
+            playSound("win");
+          } else {
+            resultMsgBox.className = "result-msg try";
+            resultMsgBox.textContent =
+              "💪 再加油！下次避開芭樂，一定能拿下高分！";
+          }
+
+          endOverlay.classList.remove("hidden");
+        }
+
+        /* =========================================================
+         雙端控制事件（手機觸控滑動 + 電腦滑鼠 + 鍵盤方向鍵）
+         ========================================================= */
+        function movePlayerToClientX(clientX) {
+          if (!game.running) return;
+          const rect = canvas.getBoundingClientRect();
+          const x = clientX - rect.left;
+          player.x = Math.max(player.w / 2, Math.min(width - player.w / 2, x));
+        }
+
+        canvas.addEventListener("mousemove", (e) => {
+          movePlayerToClientX(e.clientX);
+        });
+
+        canvas.addEventListener(
+          "touchstart",
+          (e) => {
+            if (e.touches.length > 0) movePlayerToClientX(e.touches[0].clientX);
+          },
+          { passive: true },
+        );
+
+        canvas.addEventListener(
+          "touchmove",
+          (e) => {
+            if (game.running) e.preventDefault();
+            if (e.touches.length > 0) movePlayerToClientX(e.touches[0].clientX);
+          },
+          { passive: false },
+        );
+
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+            game.keys.left = true;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D")
+            game.keys.right = true;
+        });
+
+        window.addEventListener("keyup", (e) => {
+          if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A")
+            game.keys.left = false;
+          if (e.key === "ArrowRight" || e.key === "d" || e.key === "D")
+            game.keys.right = false;
+        });
+
+        startBtn.addEventListener("click", startGame);
+        restartBtn.addEventListener("click", startGame);
+
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>

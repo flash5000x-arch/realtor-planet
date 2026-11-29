@@ -1,0 +1,2944 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>格局圖｜房仲宇宙 03 號行星</title>
+    <style>
+      /* ========================
+       1. 全域變數與專業科技風配色
+       ======================== */
+      :root {
+        --bg-dark: #0b1120;
+        --bg-panel: #111827;
+        --bg-card: #1e293b;
+        --bg-hover: #334155;
+        --border-color: #334155;
+        --accent-cyan: #38bdf8;
+        --accent-cyan-glow: rgba(56, 189, 248, 0.25);
+        --accent-emerald: #10b981;
+        --accent-amber: #f59e0b;
+        --accent-rose: #f43f5e;
+        --text-main: #f1f5f9;
+        --text-muted: #94a3b8;
+        --header-h: 56px;
+        --toolbar-w: 84px;
+        --inspector-w: 280px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        font-family:
+          -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei",
+          "PingFang TC", sans-serif;
+        background-color: var(--bg-dark);
+        color: var(--text-main);
+        height: 100dvh;
+        width: 100vw;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        user-select: none;
+      }
+
+      /* ========================
+       2. 頂部工具列 (Header)
+       ======================== */
+      header {
+        height: var(--header-h);
+        width: 100%;
+        background: var(--bg-panel);
+        border-bottom: 1px solid var(--border-color);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 14px;
+        gap: 10px;
+        z-index: 30;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 700;
+        font-size: 1rem;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* 返回房仲宇宙按鈕 */
+      .btn-back-cosmos {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 11px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--accent-emerald);
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.42);
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+      }
+
+      .btn-back-cosmos:hover {
+        background: rgba(16, 185, 129, 0.26);
+        transform: translateX(-2px);
+      }
+
+      .brand-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 12px var(--accent-cyan-glow);
+        flex-shrink: 0;
+      }
+
+      .brand span.badge {
+        font-size: 0.7rem;
+        background: rgba(56, 189, 248, 0.15);
+        color: var(--accent-cyan);
+        border: 1px solid rgba(56, 189, 248, 0.4);
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-weight: 600;
+      }
+
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .scale-selector {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 4px 8px;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+      }
+
+      .scale-selector select {
+        background: transparent;
+        color: var(--accent-cyan);
+        border: none;
+        font-weight: 600;
+        font-size: 0.82rem;
+        outline: none;
+        cursor: pointer;
+      }
+
+      .scale-selector select option {
+        background: var(--bg-panel);
+        color: var(--text-main);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        border: 1px solid var(--border-color);
+        background: var(--bg-card);
+        color: var(--text-main);
+        font-size: 0.84rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        white-space: nowrap;
+        min-height: 36px;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--bg-hover);
+        border-color: var(--accent-cyan);
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: linear-gradient(135deg, #0284c7, #0ea5e9);
+        border-color: #38bdf8;
+        color: #fff;
+        font-weight: 600;
+        box-shadow: 0 0 10px var(--accent-cyan-glow);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: linear-gradient(135deg, #0369a1, #0284c7);
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        border-color: var(--accent-rose);
+        color: var(--accent-rose);
+      }
+
+      .btn-menu-highlight {
+        border-color: var(--accent-cyan);
+        color: var(--accent-cyan);
+        background: rgba(56, 189, 248, 0.14);
+      }
+
+      .mobile-only {
+        display: none;
+      }
+
+      /* ========================
+       3. 主工作區排版 (Main)
+       ======================== */
+      main {
+        flex: 1;
+        display: flex;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* 左側繪圖工具列 */
+      .toolbar {
+        width: var(--toolbar-w);
+        background: var(--bg-panel);
+        border-right: 1px solid var(--border-color);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 10px 6px;
+        gap: 6px;
+        overflow-y: auto;
+        z-index: 20;
+        flex-shrink: 0;
+      }
+
+      .tool-btn {
+        width: 68px;
+        min-height: 52px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        padding: 4px;
+        font-size: 0.72rem;
+        font-weight: 500;
+        flex-shrink: 0;
+      }
+
+      .tool-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .tool-btn:hover {
+        background: var(--bg-card);
+        color: var(--text-main);
+      }
+
+      .tool-btn.active {
+        background: rgba(56, 189, 248, 0.15);
+        border-color: var(--accent-cyan);
+        color: var(--accent-cyan);
+        box-shadow: inset 0 0 10px var(--accent-cyan-glow);
+      }
+
+      .tool-btn.danger.active {
+        background: rgba(244, 63, 94, 0.15);
+        border-color: var(--accent-rose);
+        color: var(--accent-rose);
+        box-shadow: inset 0 0 10px rgba(244, 63, 94, 0.2);
+      }
+
+      /* 中央互動畫布區 */
+      .canvas-container {
+        flex: 1;
+        position: relative;
+        background-color: var(--bg-dark);
+        overflow: hidden;
+        touch-action: none;
+      }
+
+      canvas#floorCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        cursor: crosshair;
+      }
+
+      /* 畫布右上角懸浮操作條 */
+      .floating-bar {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: none;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        background: rgba(15, 23, 42, 0.94);
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--accent-cyan);
+        border-radius: 10px;
+        padding: 6px 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+        z-index: 15;
+        max-width: calc(100% - 24px);
+      }
+
+      .floating-bar.show {
+        display: flex;
+      }
+
+      .floating-bar span {
+        font-size: 0.78rem;
+        color: var(--text-main);
+        font-weight: 600;
+        margin-right: 2px;
+      }
+
+      .btn-mini {
+        background: rgba(56, 189, 248, 0.18);
+        border: 1px solid var(--accent-cyan);
+        color: var(--accent-cyan);
+        border-radius: 6px;
+        padding: 5px 9px;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        transition: background 0.15s;
+      }
+
+      .btn-mini:hover {
+        background: rgba(56, 189, 248, 0.35);
+      }
+
+      .btn-mini.amber {
+        background: rgba(245, 158, 11, 0.18);
+        border-color: var(--accent-amber);
+        color: var(--accent-amber);
+      }
+
+      .btn-mini.amber:hover {
+        background: rgba(245, 158, 11, 0.35);
+      }
+
+      .btn-mini.danger {
+        background: rgba(244, 63, 94, 0.18);
+        border-color: var(--accent-rose);
+        color: var(--accent-rose);
+      }
+
+      .btn-mini.danger:hover {
+        background: rgba(244, 63, 94, 0.35);
+      }
+
+      /* 畫布底部狀態提示條 */
+      .status-pill {
+        position: absolute;
+        bottom: 14px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: rgba(15, 23, 42, 0.88);
+        backdrop-filter: blur(6px);
+        border: 1px solid var(--border-color);
+        padding: 6px 14px;
+        border-radius: 20px;
+        font-size: 0.78rem;
+        color: var(--text-muted);
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+      }
+
+      .status-pill strong {
+        color: var(--accent-cyan);
+      }
+
+      /* 右側屬性與設定面板 */
+      .inspector {
+        width: var(--inspector-w);
+        background: var(--bg-panel);
+        border-left: 1px solid var(--border-color);
+        padding: 14px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        z-index: 25;
+        flex-shrink: 0;
+      }
+
+      .panel-section {
+        background: var(--bg-card);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .section-title {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--accent-cyan);
+        letter-spacing: 0.5px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .input-field {
+        width: 100%;
+        background: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 8px 10px;
+        color: var(--text-main);
+        font-size: 0.85rem;
+        outline: none;
+      }
+
+      .input-field:focus {
+        border-color: var(--accent-cyan);
+      }
+
+      /* 開關控制項 */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        color: var(--text-main);
+        cursor: pointer;
+      }
+
+      .toggle-row input[type="checkbox"] {
+        accent-color: var(--accent-cyan);
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
+      }
+
+      /* 快捷按鈕群組 */
+      .chip-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+      }
+
+      .chip {
+        background: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        color: var(--text-muted);
+        border-radius: 6px;
+        padding: 6px 4px;
+        font-size: 0.76rem;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.15s;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+      }
+
+      .chip:hover {
+        border-color: var(--accent-cyan);
+        color: var(--text-main);
+      }
+
+      .chip.selected {
+        background: rgba(56, 189, 248, 0.2);
+        border-color: var(--accent-cyan);
+        color: var(--accent-cyan);
+        font-weight: 600;
+      }
+
+      .rotate-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 4px;
+        border-top: 1px dashed var(--border-color);
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .rotate-row .btn {
+        padding: 4px 10px;
+        min-height: 30px;
+        font-size: 0.78rem;
+      }
+
+      /* 統計數據小卡 */
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .stat-box {
+        background: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 8px;
+        text-align: center;
+      }
+
+      .stat-label {
+        font-size: 0.7rem;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+
+      .stat-val {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--accent-emerald);
+      }
+
+      /* 匯出風格選項 */
+      .radio-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .radio-card {
+        background: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        border-radius: 6px;
+        padding: 8px 6px;
+        text-align: center;
+        font-size: 0.78rem;
+        cursor: pointer;
+        color: var(--text-muted);
+        transition: all 0.15s;
+      }
+
+      .radio-card.active {
+        border-color: var(--accent-cyan);
+        background: rgba(56, 189, 248, 0.15);
+        color: var(--accent-cyan);
+        font-weight: 600;
+      }
+
+      /* 浮動提示訊息 (Toast) */
+      #toast {
+        position: fixed;
+        top: 68px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        background: rgba(16, 185, 129, 0.95);
+        color: #fff;
+        padding: 8px 18px;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.25s ease;
+        z-index: 100;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+      }
+
+      #toast.show {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* 手機版遮罩 */
+      .drawer-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.55);
+        z-index: 24;
+      }
+
+      /* ========================
+       4. RWD 響應式設計 (手機與窄螢幕修正)
+       ======================== */
+      @media (max-width: 820px) {
+        header {
+          padding: 0 8px;
+          gap: 6px;
+        }
+
+        .brand {
+          gap: 6px;
+        }
+
+        .btn-back-cosmos {
+          padding: 5px 8px;
+          font-size: 0.76rem;
+        }
+
+        .back-text-full,
+        .brand span.badge,
+        .brand-title,
+        .btn-text-hide,
+        .scale-selector span {
+          display: none;
+        }
+
+        .header-actions {
+          gap: 4px;
+        }
+
+        .scale-selector {
+          padding: 4px 5px;
+        }
+
+        .scale-selector select {
+          font-size: 0.75rem;
+        }
+
+        .btn {
+          padding: 6px 8px;
+          font-size: 0.78rem;
+          min-height: 36px;
+          gap: 3px;
+        }
+
+        .mobile-only {
+          display: inline-flex;
+        }
+
+        main {
+          flex-direction: column;
+        }
+
+        /* 工具列移至畫面底部 */
+        .toolbar {
+          order: 2;
+          width: 100%;
+          height: 68px;
+          flex-direction: row;
+          border-right: none;
+          border-top: 1px solid var(--border-color);
+          padding: 4px 6px;
+          overflow-x: auto;
+          justify-content: flex-start;
+        }
+
+        .tool-btn {
+          min-width: 56px;
+          min-height: 54px;
+          font-size: 0.68rem;
+        }
+
+        .canvas-container {
+          order: 1;
+        }
+
+        .status-pill {
+          bottom: 10px;
+          font-size: 0.72rem;
+          padding: 4px 10px;
+          max-width: 92%;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        /* 屬性欄改為右側滑出抽屜 */
+        .inspector {
+          position: fixed;
+          top: var(--header-h);
+          right: -100%;
+          bottom: 0;
+          width: 290px;
+          max-width: 86vw;
+          transition: right 0.25s ease;
+          box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .inspector.open {
+          right: 0;
+        }
+
+        .drawer-backdrop.show {
+          display: block;
+        }
+      }
+
+      /* 超窄手機螢幕（例如 360px 以下）進一步壓縮間距 */
+      @media (max-width: 400px) {
+        .brand-icon {
+          display: none;
+        }
+        .btn {
+          padding: 6px 6px;
+          font-size: 0.74rem;
+        }
+        .export-prefix {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ========================
+       頂部導覽與快捷操作列
+       ======================== -->
+    <header>
+      <div class="brand">
+        <a href="index.html" class="btn-back-cosmos" title="返回房仲宇宙主畫面">
+          ← <span class="back-text-full">返回</span>宇宙
+        </a>
+        <div class="brand-icon">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="#fff"
+            stroke-width="2.2"
+          >
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+        </div>
+        <span class="brand-title">房仲格局圖助手</span>
+        <span class="badge">V5</span>
+      </div>
+
+      <div class="header-actions">
+        <div class="scale-selector" title="設定每一格代表的實際公尺數">
+          <span>比例</span>
+          <select id="scaleSelect">
+            <option value="0.25">1格=0.25m</option>
+            <option value="0.5" selected>1格=0.5m</option>
+            <option value="1">1格=1.0m</option>
+          </select>
+        </div>
+
+        <button class="btn" id="btnUndo" title="復原 (Ctrl+Z)" disabled>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="9 14 4 9 9 4" />
+            <path d="M20 20v-7a4 4 0 0 0-4-4H4" />
+          </svg>
+          <span class="btn-text-hide">復原</span>
+        </button>
+
+        <button class="btn" id="btnRedo" title="重做 (Ctrl+Y)" disabled>
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="15 14 20 9 15 4" />
+            <path d="M4 20v-7a4 4 0 0 1 4-4h12" />
+          </svg>
+          <span class="btn-text-hide">重做</span>
+        </button>
+
+        <button class="btn btn-danger" id="btnClear" title="清除全部">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
+            <polyline points="3 6 5 6 21 6" />
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+            <path d="M10 11v6" />
+            <path d="M14 11v6" />
+          </svg>
+          <span class="btn-text-hide">清除</span>
+        </button>
+
+        <button class="btn btn-primary" id="btnExport">
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          <span><span class="export-prefix">匯出</span>JPG</span>
+        </button>
+
+        <!-- 手機版右上角選單按鈕 -->
+        <button
+          class="btn btn-menu-highlight mobile-only"
+          id="btnToggleInspector"
+          title="開啟家具與設定選單"
+        >
+          <svg
+            width="17"
+            height="17"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+          <span>選單</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ========================
+       主工作區：工具列 + 畫布 + 設定欄
+       ======================== -->
+    <main>
+      <!-- 左側 / 底部 繪圖工具列 -->
+      <aside class="toolbar" id="toolbar">
+        <button
+          class="tool-btn"
+          data-tool="select"
+          title="點選物件進行移動、縮放大小、旋轉方向、改字或刪除"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="M4 4l7 16 2.5-6.5L20 11 4 4z" />
+          </svg>
+          <span>選取</span>
+        </button>
+
+        <button
+          class="tool-btn active"
+          data-tool="outer-wall"
+          title="繪製建築外牆 (粗線)"
+        >
+          <svg viewBox="0 0 24 24">
+            <line x1="4" y1="20" x2="20" y2="4" stroke-width="4" />
+          </svg>
+          <span>外牆</span>
+        </button>
+
+        <button
+          class="tool-btn"
+          data-tool="inner-wall"
+          title="繪製室內隔間牆 (細線)"
+        >
+          <svg viewBox="0 0 24 24">
+            <line x1="4" y1="20" x2="20" y2="4" stroke-width="2" />
+          </svg>
+          <span>隔間</span>
+        </button>
+
+        <button class="tool-btn" data-tool="door" title="拖曳繪製開門標記">
+          <svg viewBox="0 0 24 24">
+            <path d="M5 20V4h10" />
+            <path d="M5 20a15 15 0 0 0 15-15" stroke-dasharray="3 2" />
+          </svg>
+          <span>門</span>
+        </button>
+
+        <button class="tool-btn" data-tool="window" title="拖曳繪製窗戶標記">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="8" width="18" height="8" rx="1" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+          </svg>
+          <span>窗戶</span>
+        </button>
+
+        <button class="tool-btn" data-tool="furniture" title="放置常見家具圖示">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 11V7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4" />
+            <path d="M2 11h20v6H2z" />
+            <path d="M4 17v3M20 17v3" />
+          </svg>
+          <span>家具</span>
+        </button>
+
+        <button
+          class="tool-btn"
+          data-tool="area"
+          title="拖曳矩形框選空間並自動換算坪數"
+        >
+          <svg viewBox="0 0 24 24">
+            <rect x="4" y="4" width="16" height="16" stroke-dasharray="4 2" />
+            <path d="M9 12h6M12 9v6" />
+          </svg>
+          <span>算坪數</span>
+        </button>
+
+        <button
+          class="tool-btn"
+          data-tool="label"
+          title="點擊畫布放置空間名稱標示"
+        >
+          <svg viewBox="0 0 24 24">
+            <polyline points="4 7 4 4 20 4 20 7" />
+            <line x1="9" y1="20" x2="15" y2="20" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+          </svg>
+          <span>標示</span>
+        </button>
+
+        <button
+          class="tool-btn danger"
+          data-tool="eraser"
+          title="點擊任一線條、家具、區域或標籤進行刪除"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M20 20H7L3 16c-1-1-1-2.5 0-3.5l9.5-9.5c1-1 2.5-1 3.5 0l5 5c1 1 1 2.5 0 3.5L13 19.5"
+            />
+          </svg>
+          <span>刪除</span>
+        </button>
+      </aside>
+
+      <!-- 中央互動繪圖畫布 -->
+      <section class="canvas-container" id="canvasContainer">
+        <canvas id="floorCanvas"></canvas>
+
+        <!-- 家具放置模式專屬：懸浮快速旋轉列 -->
+        <div class="floating-bar" id="floatingRotateBar">
+          <span id="floatingFurnLabel">雙人床 (0°)</span>
+          <button
+            class="btn-mini amber"
+            id="btnQuickRotate"
+            title="旋轉 90 度 (快捷鍵 R)"
+          >
+            ↻ 旋轉 90°
+          </button>
+        </div>
+
+        <!-- 選取調整模式專屬：已選取物件的快捷操作列 -->
+        <div class="floating-bar" id="floatingSelectBar">
+          <span id="selectedItemTitle">已選取：物件</span>
+          <button
+            class="btn-mini"
+            id="btnSelScaleUp"
+            style="display: none"
+            title="放大尺寸"
+          >
+            ＋ 放大
+          </button>
+          <button
+            class="btn-mini"
+            id="btnSelScaleDown"
+            style="display: none"
+            title="縮小尺寸"
+          >
+            － 縮小
+          </button>
+          <button
+            class="btn-mini amber"
+            id="btnSelRotate"
+            style="display: none"
+            title="順時針旋轉 90 度 (快捷鍵 R)"
+          >
+            ↻ 90°
+          </button>
+          <button
+            class="btn-mini amber"
+            id="btnSelFlipDoor"
+            style="display: none"
+            title="翻轉開門方向 (左開/右開)"
+          >
+            ⇄ 翻轉方向
+          </button>
+          <button
+            class="btn-mini"
+            id="btnSelEditText"
+            style="display: none"
+            title="修改標示文字"
+          >
+            ✎ 改字
+          </button>
+          <button
+            class="btn-mini danger"
+            id="btnSelDelete"
+            title="刪除選取物件 (Delete)"
+          >
+            ✕ 刪除
+          </button>
+        </div>
+
+        <div class="status-pill" id="statusPill">
+          目前工具：<strong id="currentToolName">外牆</strong> ｜
+          <span id="toolHint">按住拖曳即可畫出直線外牆</span>
+        </div>
+      </section>
+
+      <!-- 手機版抽屜背景遮罩 -->
+      <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+      <!-- 右側屬性與設定面板 -->
+      <aside class="inspector" id="inspector">
+        <!-- 1. 常見家具圖示 -->
+        <div class="panel-section">
+          <div class="section-title">
+            <span>常見家具圖示</span>
+            <span
+              style="
+                font-size: 0.7rem;
+                color: var(--text-muted);
+                font-weight: 400;
+              "
+              >點選後點擊畫布</span
+            >
+          </div>
+          <div class="chip-grid" id="furnitureChips">
+            <div class="chip selected" data-furn="double-bed">雙人床</div>
+            <div class="chip" data-furn="single-bed">單人床</div>
+            <div class="chip" data-furn="sofa">沙發</div>
+            <div class="chip" data-furn="dining">餐桌</div>
+            <div class="chip" data-furn="kitchen">流理台</div>
+            <div class="chip" data-furn="toilet">馬桶</div>
+            <div class="chip" data-furn="bathtub">浴缸</div>
+            <div class="chip" data-furn="tv">電視櫃</div>
+            <div class="chip" data-furn="wardrobe">衣櫃</div>
+          </div>
+          <div class="rotate-row">
+            <span
+              >預設角度：<strong
+                id="furnAngleText"
+                style="color: var(--accent-cyan)"
+                >0°</strong
+              ></span
+            >
+            <button class="btn" id="btnRotatePanel">↻ 旋轉 90°</button>
+          </div>
+        </div>
+
+        <!-- 2. 空間標示快捷選擇 -->
+        <div class="panel-section">
+          <div class="section-title">空間標示文字</div>
+          <div class="chip-grid" id="roomChips">
+            <div class="chip selected" data-label="客廳">客廳</div>
+            <div class="chip" data-label="主臥">主臥</div>
+            <div class="chip" data-label="次臥">次臥</div>
+            <div class="chip" data-label="廚房">廚房</div>
+            <div class="chip" data-label="衛浴">衛浴</div>
+            <div class="chip" data-label="陽台">陽台</div>
+            <div class="chip" data-label="玄關">玄關</div>
+            <div class="chip" data-label="餐廳">餐廳</div>
+            <div class="chip" data-label="書房">書房</div>
+          </div>
+          <input
+            type="text"
+            id="customLabelInput"
+            class="input-field"
+            placeholder="或輸入自訂名稱..."
+            maxlength="15"
+          />
+        </div>
+
+        <!-- 3. 物件標題 -->
+        <div class="panel-section">
+          <div class="section-title">物件標題（匯出時顯示）</div>
+          <input
+            type="text"
+            id="projectTitle"
+            class="input-field"
+            placeholder="例：信義區三房兩廳格局圖"
+            maxlength="40"
+          />
+        </div>
+
+        <!-- 4. 輔助顯示設定 -->
+        <div class="panel-section">
+          <div class="section-title">繪圖輔助設定</div>
+          <label class="toggle-row">
+            <span>顯示輔助格線</span>
+            <input type="checkbox" id="toggleGrid" checked />
+          </label>
+          <label class="toggle-row">
+            <span>磁吸對齊格點 / 15° 旋轉</span>
+            <input type="checkbox" id="toggleSnap" checked />
+          </label>
+          <label class="toggle-row">
+            <span>顯示尺寸標示 (m / 坪)</span>
+            <input type="checkbox" id="toggleDims" checked />
+          </label>
+        </div>
+
+        <!-- 5. 即時空間統計 -->
+        <div class="panel-section">
+          <div class="section-title">即時計算摘要</div>
+          <div class="stats-grid">
+            <div class="stat-box">
+              <div class="stat-label">外牆總長</div>
+              <div class="stat-val" id="statWallLen">0.0 m</div>
+            </div>
+            <div class="stat-box">
+              <div class="stat-label">框選總坪數</div>
+              <div class="stat-val" id="statTotalPing">0.00 坪</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. 匯出 JPG 風格 -->
+        <div class="panel-section">
+          <div class="section-title">匯出 JPG 風格</div>
+          <div class="radio-group" id="exportStyleGroup">
+            <div class="radio-card active" data-style="light">白底專業版</div>
+            <div class="radio-card" data-style="dark">深色科技版</div>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 浮動通知條 -->
+    <div id="toast">已儲存</div>
+
+    <script>
+      /* ========================================================
+       房仲格局圖助手 V5 核心邏輯 (純原生 JavaScript，無外部相依)
+       ======================================================== */
+      (() => {
+        const GRID_SIZE = 25;
+        const PING_FACTOR = 0.3025;
+        const STORAGE_KEY = "floorplan_pro_v1_data";
+        const MAX_HISTORY = 50;
+
+        const TOOL_META = {
+          select: {
+            name: "選取調整",
+            hint: "拖曳青點調大小、拖曳橘點轉方向，或直接拖曳物件移動",
+          },
+          "outer-wall": { name: "外牆", hint: "按住拖曳即可畫出粗線外牆" },
+          "inner-wall": { name: "室內隔間", hint: "按住拖曳即可畫出細線隔間" },
+          door: { name: "門標記", hint: "沿牆面拖曳即可畫出開門弧線" },
+          window: { name: "窗戶標記", hint: "沿牆面拖曳即可放置窗戶記號" },
+          furniture: {
+            name: "家具圖示",
+            hint: "點擊畫布即可擺放，按 R 鍵或右上角可旋轉 90°",
+          },
+          area: {
+            name: "空間算坪數",
+            hint: "拖曳矩形範圍自動計算平方公尺與坪數",
+          },
+          label: { name: "空間標示", hint: "點選右側空間名稱後，點擊畫布放置" },
+          eraser: {
+            name: "刪除工具",
+            hint: "點擊任意牆面、門窗、家具、區域或文字即可移除",
+          },
+        };
+
+        const ITEM_TYPE_NAME = {
+          "outer-wall": "外牆",
+          "inner-wall": "室內隔間",
+          door: "門標記",
+          window: "窗戶標記",
+          area: "坪數區域",
+          label: "空間標示",
+        };
+
+        const FURNITURE_META = {
+          "double-bed": { name: "雙人床", w: 76, h: 86 },
+          "single-bed": { name: "單人床", w: 46, h: 86 },
+          sofa: { name: "沙發", w: 92, h: 40 },
+          dining: { name: "餐桌", w: 72, h: 52 },
+          kitchen: { name: "流理台", w: 88, h: 30 },
+          toilet: { name: "馬桶", w: 28, h: 38 },
+          bathtub: { name: "浴缸", w: 76, h: 38 },
+          tv: { name: "電視櫃", w: 78, h: 22 },
+          wardrobe: { name: "衣櫃", w: 74, h: 28 },
+        };
+
+        const state = {
+          tool: "outer-wall",
+          scale: 0.5,
+          showGrid: true,
+          snapToGrid: true,
+          showDims: true,
+          activeLabel: "客廳",
+          activeFurniture: "double-bed",
+          furnitureRotation: 0,
+          exportStyle: "light",
+          projectTitle: "",
+          items: [],
+          history: [],
+          redoStack: [],
+          isDrawing: false,
+          startPt: null,
+          currentPt: null,
+          hoverPt: null,
+          hoverDeleteIdx: -1,
+          selectedIdx: -1,
+          dragMode: null,
+          dragStartPt: null,
+          dragInitialItem: null,
+          preDragSnapshot: null,
+          hasDragged: false,
+        };
+
+        const canvas = document.getElementById("floorCanvas");
+        const ctx = canvas.getContext("2d");
+        const container = document.getElementById("canvasContainer");
+        const scaleSelect = document.getElementById("scaleSelect");
+        const btnUndo = document.getElementById("btnUndo");
+        const btnRedo = document.getElementById("btnRedo");
+        const btnClear = document.getElementById("btnClear");
+        const btnExport = document.getElementById("btnExport");
+        const btnToggleInspector =
+          document.getElementById("btnToggleInspector");
+        const inspector = document.getElementById("inspector");
+        const drawerBackdrop = document.getElementById("drawerBackdrop");
+        const projectTitleInput = document.getElementById("projectTitle");
+        const toggleGrid = document.getElementById("toggleGrid");
+        const toggleSnap = document.getElementById("toggleSnap");
+        const toggleDims = document.getElementById("toggleDims");
+        const customLabelInput = document.getElementById("customLabelInput");
+        const currentToolName = document.getElementById("currentToolName");
+        const toolHint = document.getElementById("toolHint");
+        const statWallLen = document.getElementById("statWallLen");
+        const statTotalPing = document.getElementById("statTotalPing");
+        const floatingRotateBar = document.getElementById("floatingRotateBar");
+        const floatingFurnLabel = document.getElementById("floatingFurnLabel");
+        const btnQuickRotate = document.getElementById("btnQuickRotate");
+        const btnRotatePanel = document.getElementById("btnRotatePanel");
+        const furnAngleText = document.getElementById("furnAngleText");
+        const floatingSelectBar = document.getElementById("floatingSelectBar");
+        const selectedItemTitle = document.getElementById("selectedItemTitle");
+        const btnSelScaleUp = document.getElementById("btnSelScaleUp");
+        const btnSelScaleDown = document.getElementById("btnSelScaleDown");
+        const btnSelRotate = document.getElementById("btnSelRotate");
+        const btnSelFlipDoor = document.getElementById("btnSelFlipDoor");
+        const btnSelEditText = document.getElementById("btnSelEditText");
+        const btnSelDelete = document.getElementById("btnSelDelete");
+        const toastEl = document.getElementById("toast");
+
+        let dpr = window.devicePixelRatio || 1;
+        let toastTimer = null;
+
+        function showToast(msg, isError = false) {
+          toastEl.textContent = msg;
+          toastEl.style.background = isError
+            ? "rgba(244, 63, 94, 0.95)"
+            : "rgba(16, 185, 129, 0.95)";
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
+        }
+
+        function snapPoint(x, y) {
+          if (!state.snapToGrid) return { x: Math.round(x), y: Math.round(y) };
+          return {
+            x: Math.round(x / GRID_SIZE) * GRID_SIZE,
+            y: Math.round(y / GRID_SIZE) * GRID_SIZE,
+          };
+        }
+
+        function getPointerPos(e) {
+          const rect = canvas.getBoundingClientRect();
+          let clientX, clientY;
+          if (e.touches && e.touches.length > 0) {
+            clientX = e.touches[0].clientX;
+            clientY = e.touches[0].clientY;
+          } else if (e.changedTouches && e.changedTouches.length > 0) {
+            clientX = e.changedTouches[0].clientX;
+            clientY = e.changedTouches[0].clientY;
+          } else {
+            clientX = e.clientX;
+            clientY = e.clientY;
+          }
+          return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        function dist(p1, p2) {
+          return Math.hypot(p2.x - p1.x, p2.y - p1.y);
+        }
+
+        function pxToMeters(px) {
+          return (px / GRID_SIZE) * state.scale;
+        }
+
+        function getFurnitureSize(item) {
+          const meta = FURNITURE_META[item.kind] || { w: 50, h: 50 };
+          return {
+            w: item.w || meta.w,
+            h: item.h || meta.h,
+            baseW: meta.w,
+            baseH: meta.h,
+          };
+        }
+
+        function getLabelBox(item) {
+          const fontSize = item.fontSize || 14;
+          ctx.save();
+          ctx.font = `bold ${fontSize}px "Microsoft JhengHei", sans-serif`;
+          const textW = ctx.measureText(item.text).width;
+          ctx.restore();
+          const padX = Math.max(8, fontSize * 0.65);
+          const padY = Math.max(5, fontSize * 0.42);
+          return {
+            w: textW + padX * 2,
+            h: fontSize * 1.45 + padY,
+            fontSize,
+          };
+        }
+
+        function localToWorld(cx, cy, deg, lx, ly) {
+          const rad = ((deg || 0) * Math.PI) / 180;
+          return {
+            x: cx + lx * Math.cos(rad) - ly * Math.sin(rad),
+            y: cy + lx * Math.sin(rad) + ly * Math.cos(rad),
+          };
+        }
+
+        function worldToLocal(cx, cy, deg, wx, wy) {
+          const rad = (-(deg || 0) * Math.PI) / 180;
+          const dx = wx - cx;
+          const dy = wy - cy;
+          return {
+            x: dx * Math.cos(rad) - dy * Math.sin(rad),
+            y: dx * Math.sin(rad) + dy * Math.cos(rad),
+          };
+        }
+
+        function distToSegment(p, v, w) {
+          const l2 = Math.pow(v.x - w.x, 2) + Math.pow(v.y - w.y, 2);
+          if (l2 === 0) return dist(p, v);
+          let t = ((p.x - v.x) * (w.x - v.x) + (p.y - v.y) * (w.y - v.y)) / l2;
+          t = Math.max(0, Math.min(1, t));
+          return dist(p, {
+            x: v.x + t * (w.x - v.x),
+            y: v.y + t * (w.y - v.y),
+          });
+        }
+
+        function getItemHandles(item) {
+          if (!item) return [];
+          if (
+            item.type === "outer-wall" ||
+            item.type === "inner-wall" ||
+            item.type === "door" ||
+            item.type === "window"
+          ) {
+            return [
+              { mode: "handle-1", x: item.x1, y: item.y1, kind: "resize" },
+              { mode: "handle-2", x: item.x2, y: item.y2, kind: "resize" },
+            ];
+          }
+          if (item.type === "area") {
+            const minX = Math.min(item.x1, item.x2);
+            const maxX = Math.max(item.x1, item.x2);
+            const minY = Math.min(item.y1, item.y2);
+            const maxY = Math.max(item.y1, item.y2);
+            return [
+              { mode: "area-tl", x: minX, y: minY, kind: "resize" },
+              { mode: "area-tr", x: maxX, y: minY, kind: "resize" },
+              { mode: "area-br", x: maxX, y: maxY, kind: "resize" },
+              { mode: "area-bl", x: minX, y: maxY, kind: "resize" },
+            ];
+          }
+          if (item.type === "furniture") {
+            const { w, h } = getFurnitureSize(item);
+            const rot = item.rotation || 0;
+            const pad = 4;
+            const rotPt = localToWorld(item.x, item.y, rot, 0, -h / 2 - 24);
+            return [
+              { mode: "furn-rotate", x: rotPt.x, y: rotPt.y, kind: "rotate" },
+              {
+                mode: "furn-resize",
+                ...localToWorld(
+                  item.x,
+                  item.y,
+                  rot,
+                  -w / 2 - pad,
+                  -h / 2 - pad,
+                ),
+                kind: "resize",
+              },
+              {
+                mode: "furn-resize",
+                ...localToWorld(item.x, item.y, rot, w / 2 + pad, -h / 2 - pad),
+                kind: "resize",
+              },
+              {
+                mode: "furn-resize",
+                ...localToWorld(item.x, item.y, rot, w / 2 + pad, h / 2 + pad),
+                kind: "resize",
+              },
+              {
+                mode: "furn-resize",
+                ...localToWorld(item.x, item.y, rot, -w / 2 - pad, h / 2 + pad),
+                kind: "resize",
+              },
+            ];
+          }
+          if (item.type === "label") {
+            const box = getLabelBox(item);
+            const rot = item.rotation || 0;
+            const rotPt = localToWorld(item.x, item.y, rot, 0, -box.h / 2 - 22);
+            const szPt = localToWorld(
+              item.x,
+              item.y,
+              rot,
+              box.w / 2 + 4,
+              box.h / 2 + 4,
+            );
+            return [
+              { mode: "label-rotate", x: rotPt.x, y: rotPt.y, kind: "rotate" },
+              { mode: "label-resize", x: szPt.x, y: szPt.y, kind: "resize" },
+            ];
+          }
+          return [];
+        }
+
+        function hitTestHandles(pt, item) {
+          const handles = getItemHandles(item);
+          for (const h of handles) {
+            if (dist(pt, h) <= 16) return h;
+          }
+          return null;
+        }
+
+        function findHitItem(pt) {
+          for (let i = state.items.length - 1; i >= 0; i--) {
+            const item = state.items[i];
+            if (item.type === "label") {
+              const box = getLabelBox(item);
+              const local = worldToLocal(
+                item.x,
+                item.y,
+                item.rotation || 0,
+                pt.x,
+                pt.y,
+              );
+              if (
+                Math.abs(local.x) <= box.w / 2 + 8 &&
+                Math.abs(local.y) <= box.h / 2 + 8
+              )
+                return i;
+            } else if (item.type === "furniture") {
+              const { w, h } = getFurnitureSize(item);
+              const local = worldToLocal(
+                item.x,
+                item.y,
+                item.rotation || 0,
+                pt.x,
+                pt.y,
+              );
+              if (
+                Math.abs(local.x) <= w / 2 + 8 &&
+                Math.abs(local.y) <= h / 2 + 8
+              )
+                return i;
+            } else if (item.type === "area") {
+              const minX = Math.min(item.x1, item.x2);
+              const maxX = Math.max(item.x1, item.x2);
+              const minY = Math.min(item.y1, item.y2);
+              const maxY = Math.max(item.y1, item.y2);
+              if (pt.x >= minX && pt.x <= maxX && pt.y >= minY && pt.y <= maxY)
+                return i;
+            } else {
+              const d = distToSegment(
+                pt,
+                { x: item.x1, y: item.y1 },
+                { x: item.x2, y: item.y2 },
+              );
+              if (d < 14) return i;
+            }
+          }
+          return -1;
+        }
+
+        function pushHistory(customSnapshot = null) {
+          state.history.push(customSnapshot || JSON.stringify(state.items));
+          if (state.history.length > MAX_HISTORY) state.history.shift();
+          state.redoStack = [];
+          updateHistoryButtons();
+          saveToLocal();
+        }
+
+        function updateHistoryButtons() {
+          btnUndo.disabled = state.history.length === 0;
+          btnRedo.disabled = state.redoStack.length === 0;
+        }
+
+        function saveToLocal() {
+          try {
+            const payload = {
+              items: state.items,
+              scale: state.scale,
+              projectTitle: state.projectTitle,
+              exportStyle: state.exportStyle,
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (err) {}
+          updateStats();
+        }
+
+        function loadFromLocal() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const data = JSON.parse(raw);
+            if (Array.isArray(data.items)) state.items = data.items;
+            if (data.scale) {
+              state.scale = Number(data.scale) || 0.5;
+              scaleSelect.value = String(state.scale);
+            }
+            if (typeof data.projectTitle === "string") {
+              state.projectTitle = data.projectTitle;
+              projectTitleInput.value = data.projectTitle;
+            }
+            if (data.exportStyle === "dark" || data.exportStyle === "light") {
+              state.exportStyle = data.exportStyle;
+              document
+                .querySelectorAll("#exportStyleGroup .radio-card")
+                .forEach((el) => {
+                  el.classList.toggle(
+                    "active",
+                    el.dataset.style === state.exportStyle,
+                  );
+                });
+            }
+          } catch (err) {}
+        }
+
+        function updateStats() {
+          let totalWallMeters = 0;
+          let totalAreaM2 = 0;
+
+          state.items.forEach((item) => {
+            if (item.type === "outer-wall") {
+              totalWallMeters += pxToMeters(
+                dist({ x: item.x1, y: item.y1 }, { x: item.x2, y: item.y2 }),
+              );
+            } else if (item.type === "area") {
+              const w = pxToMeters(Math.abs(item.x2 - item.x1));
+              const h = pxToMeters(Math.abs(item.y2 - item.y1));
+              totalAreaM2 += w * h;
+            }
+          });
+
+          statWallLen.textContent = `${totalWallMeters.toFixed(1)} m`;
+          statTotalPing.textContent = `${(totalAreaM2 * PING_FACTOR).toFixed(2)} 坪`;
+        }
+
+        function updateFloatingBars() {
+          const meta = FURNITURE_META[state.activeFurniture] || {
+            name: "家具",
+          };
+          furnAngleText.textContent = `${state.furnitureRotation}°`;
+          floatingFurnLabel.textContent = `${meta.name} (${state.furnitureRotation}°)`;
+          floatingRotateBar.classList.toggle(
+            "show",
+            state.tool === "furniture",
+          );
+
+          const selItem =
+            state.tool === "select" && state.selectedIdx >= 0
+              ? state.items[state.selectedIdx]
+              : null;
+          if (selItem) {
+            let title = ITEM_TYPE_NAME[selItem.type] || "物件";
+            if (selItem.type === "furniture") {
+              const fm = FURNITURE_META[selItem.kind] || { name: "家具" };
+              const rot = Math.round(
+                (((selItem.rotation || 0) % 360) + 360) % 360,
+              );
+              title = `${fm.name} (${rot}°)`;
+            } else if (selItem.type === "label") {
+              title = `標示：${selItem.text}`;
+            }
+
+            selectedItemTitle.textContent = title;
+            const canScaleAndRotate =
+              selItem.type === "furniture" || selItem.type === "label";
+            btnSelScaleUp.style.display = canScaleAndRotate
+              ? "inline-flex"
+              : "none";
+            btnSelScaleDown.style.display = canScaleAndRotate
+              ? "inline-flex"
+              : "none";
+            btnSelRotate.style.display = canScaleAndRotate
+              ? "inline-flex"
+              : "none";
+            btnSelFlipDoor.style.display =
+              selItem.type === "door" ? "inline-flex" : "none";
+            btnSelEditText.style.display =
+              selItem.type === "label" ? "inline-flex" : "none";
+            floatingSelectBar.classList.add("show");
+          } else {
+            floatingSelectBar.classList.remove("show");
+          }
+        }
+
+        function rotateFurniturePreset() {
+          state.furnitureRotation = (state.furnitureRotation + 90) % 360;
+          updateFloatingBars();
+          render();
+        }
+
+        function scaleSelectedItem(factor) {
+          const item = state.items[state.selectedIdx];
+          if (!item) return;
+          pushHistory();
+          if (item.type === "furniture") {
+            const { w, h } = getFurnitureSize(item);
+            item.w = Math.round(Math.max(20, Math.min(320, w * factor)));
+            item.h = Math.round(Math.max(20, Math.min(320, h * factor)));
+          } else if (item.type === "label") {
+            const cur = item.fontSize || 14;
+            item.fontSize = Math.round(
+              Math.max(10, Math.min(42, cur * factor)),
+            );
+          }
+          saveToLocal();
+          updateFloatingBars();
+          render();
+        }
+
+        function rotateSelectedItem() {
+          const item = state.items[state.selectedIdx];
+          if (!item || (item.type !== "furniture" && item.type !== "label"))
+            return;
+          pushHistory();
+          item.rotation = ((item.rotation || 0) + 90) % 360;
+          saveToLocal();
+          updateFloatingBars();
+          render();
+        }
+
+        function flipSelectedDoor() {
+          const item = state.items[state.selectedIdx];
+          if (!item || item.type !== "door") return;
+          pushHistory();
+          item.flip = (item.flip || 1) * -1;
+          saveToLocal();
+          render();
+          showToast("已翻轉開門方向");
+        }
+
+        function editSelectedLabel() {
+          const item = state.items[state.selectedIdx];
+          if (!item || item.type !== "label") return;
+          const nextText = prompt("請輸入新的空間標示名稱：", item.text);
+          if (nextText !== null && nextText.trim() !== "") {
+            pushHistory();
+            item.text = nextText.trim().slice(0, 15);
+            saveToLocal();
+            updateFloatingBars();
+            render();
+            showToast("已更新空間名稱");
+          }
+        }
+
+        function deleteSelectedItem() {
+          if (state.selectedIdx < 0 || state.selectedIdx >= state.items.length)
+            return;
+          pushHistory();
+          state.items.splice(state.selectedIdx, 1);
+          state.selectedIdx = -1;
+          saveToLocal();
+          updateFloatingBars();
+          render();
+          showToast("已刪除選取物件");
+        }
+
+        function resizeCanvas() {
+          dpr = window.devicePixelRatio || 1;
+          const rect = container.getBoundingClientRect();
+          canvas.width = Math.floor(rect.width * dpr);
+          canvas.height = Math.floor(rect.height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          render();
+        }
+
+        function drawScene(
+          targetCtx,
+          width,
+          height,
+          theme = "dark",
+          options = {},
+        ) {
+          const isLight = theme === "light";
+          const showGrid =
+            options.forceGrid !== undefined
+              ? options.forceGrid
+              : state.showGrid;
+          const showDims =
+            options.forceDims !== undefined
+              ? options.forceDims
+              : state.showDims;
+
+          targetCtx.fillStyle = isLight ? "#ffffff" : "#0b1120";
+          targetCtx.fillRect(0, 0, width, height);
+
+          if (showGrid) {
+            targetCtx.save();
+            for (let x = 0; x <= width; x += GRID_SIZE) {
+              const isMajor = (x / GRID_SIZE) % 4 === 0;
+              targetCtx.strokeStyle = isLight
+                ? isMajor
+                  ? "#e2e8f0"
+                  : "#f1f5f9"
+                : isMajor
+                  ? "rgba(56, 189, 248, 0.16)"
+                  : "rgba(56, 189, 248, 0.06)";
+              targetCtx.lineWidth = isMajor ? 1 : 0.7;
+              targetCtx.beginPath();
+              targetCtx.moveTo(x, 0);
+              targetCtx.lineTo(x, height);
+              targetCtx.stroke();
+            }
+            for (let y = 0; y <= height; y += GRID_SIZE) {
+              const isMajor = (y / GRID_SIZE) % 4 === 0;
+              targetCtx.strokeStyle = isLight
+                ? isMajor
+                  ? "#e2e8f0"
+                  : "#f1f5f9"
+                : isMajor
+                  ? "rgba(56, 189, 248, 0.16)"
+                  : "rgba(56, 189, 248, 0.06)";
+              targetCtx.lineWidth = isMajor ? 1 : 0.7;
+              targetCtx.beginPath();
+              targetCtx.moveTo(0, y);
+              targetCtx.lineTo(width, y);
+              targetCtx.stroke();
+            }
+            targetCtx.restore();
+          }
+
+          const drawOrder = [
+            "area",
+            "furniture",
+            "outer-wall",
+            "inner-wall",
+            "door",
+            "window",
+            "label",
+          ];
+          drawOrder.forEach((layer) => {
+            state.items.forEach((item, idx) => {
+              if (item.type !== layer) return;
+              const isHoveredDelete =
+                !options.isExport &&
+                state.tool === "eraser" &&
+                state.hoverDeleteIdx === idx;
+              const isSelected =
+                !options.isExport &&
+                state.tool === "select" &&
+                state.selectedIdx === idx;
+              drawItem(
+                targetCtx,
+                item,
+                theme,
+                showDims,
+                isHoveredDelete,
+                false,
+                isSelected,
+              );
+            });
+          });
+
+          if (
+            !options.isExport &&
+            state.tool === "select" &&
+            state.selectedIdx >= 0 &&
+            state.items[state.selectedIdx]
+          ) {
+            drawSelectionOverlay(targetCtx, state.items[state.selectedIdx]);
+          }
+
+          if (
+            !options.isExport &&
+            state.isDrawing &&
+            state.startPt &&
+            state.currentPt
+          ) {
+            const previewItem = {
+              type: state.tool,
+              x1: state.startPt.x,
+              y1: state.startPt.y,
+              x2: state.currentPt.x,
+              y2: state.currentPt.y,
+            };
+            targetCtx.save();
+            targetCtx.globalAlpha = 0.85;
+            drawItem(targetCtx, previewItem, theme, true, false, true, false);
+            targetCtx.restore();
+          }
+
+          if (
+            !options.isExport &&
+            state.tool === "furniture" &&
+            state.hoverPt
+          ) {
+            const pt = snapPoint(state.hoverPt.x, state.hoverPt.y);
+            targetCtx.save();
+            targetCtx.globalAlpha = 0.55;
+            drawFurniture(
+              targetCtx,
+              {
+                kind: state.activeFurniture,
+                x: pt.x,
+                y: pt.y,
+                rotation: state.furnitureRotation,
+              },
+              theme,
+              false,
+              true,
+              false,
+            );
+            targetCtx.restore();
+          }
+        }
+
+        function drawSelectionOverlay(c, item) {
+          c.save();
+          if (item.type === "furniture") {
+            const { w, h } = getFurnitureSize(item);
+            const rot = item.rotation || 0;
+            c.save();
+            c.translate(item.x, item.y);
+            c.rotate((rot * Math.PI) / 180);
+            c.strokeStyle = "#38bdf8";
+            c.lineWidth = 1.5;
+            c.setLineDash([4, 3]);
+            c.strokeRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8);
+            c.setLineDash([]);
+            c.strokeStyle = "#f59e0b";
+            c.beginPath();
+            c.moveTo(0, -h / 2 - 4);
+            c.lineTo(0, -h / 2 - 24);
+            c.stroke();
+            c.restore();
+          } else if (item.type === "label") {
+            const box = getLabelBox(item);
+            const rot = item.rotation || 0;
+            c.save();
+            c.translate(item.x, item.y);
+            c.rotate((rot * Math.PI) / 180);
+            c.strokeStyle = "#38bdf8";
+            c.lineWidth = 1.5;
+            c.setLineDash([4, 3]);
+            c.strokeRect(-box.w / 2 - 4, -box.h / 2 - 4, box.w + 8, box.h + 8);
+            c.setLineDash([]);
+            c.strokeStyle = "#f59e0b";
+            c.beginPath();
+            c.moveTo(0, -box.h / 2 - 4);
+            c.lineTo(0, -box.h / 2 - 22);
+            c.stroke();
+            c.restore();
+          }
+
+          const handles = getItemHandles(item);
+          handles.forEach((h) => {
+            c.beginPath();
+            c.arc(h.x, h.y, h.kind === "rotate" ? 8 : 6.5, 0, Math.PI * 2);
+            c.fillStyle = h.kind === "rotate" ? "#f59e0b" : "#0f172a";
+            c.fill();
+            c.lineWidth = 2.4;
+            c.strokeStyle = h.kind === "rotate" ? "#fef3c7" : "#38bdf8";
+            c.stroke();
+          });
+          c.restore();
+        }
+
+        function drawFurniture(
+          c,
+          item,
+          theme,
+          isHighlightDelete = false,
+          isPreview = false,
+          isSelected = false,
+        ) {
+          const isLight = theme === "light";
+          const { w, h, baseW, baseH } = getFurnitureSize(item);
+          const sx = w / baseW;
+          const sy = h / baseH;
+
+          c.save();
+          c.translate(item.x, item.y);
+          c.rotate(((item.rotation || 0) * Math.PI) / 180);
+          c.scale(sx, sy);
+
+          const strokeCol = isHighlightDelete
+            ? "#f43f5e"
+            : isSelected || isPreview
+              ? "#38bdf8"
+              : isLight
+                ? "#334155"
+                : "#38bdf8";
+          const fillCol = isHighlightDelete
+            ? "rgba(244, 63, 94, 0.25)"
+            : isSelected
+              ? "rgba(56, 189, 248, 0.22)"
+              : isLight
+                ? "rgba(241, 245, 249, 0.92)"
+                : "rgba(30, 41, 59, 0.88)";
+          const subStroke = isHighlightDelete
+            ? "#f43f5e"
+            : isLight
+              ? "#64748b"
+              : "rgba(148, 163, 184, 0.85)";
+
+          const avgScale = Math.sqrt(Math.max(0.25, sx * sy));
+          c.strokeStyle = strokeCol;
+          c.fillStyle = fillCol;
+          c.lineWidth = (isSelected ? 2.1 : 1.6) / avgScale;
+
+          const bw = baseW;
+          const bh = baseH;
+
+          switch (item.kind) {
+            case "double-bed":
+            case "single-bed": {
+              const isDouble = item.kind === "double-bed";
+              c.beginPath();
+              c.roundRect(-bw / 2, -bh / 2, bw, bh, 4);
+              c.fill();
+              c.stroke();
+              c.fillStyle = strokeCol;
+              c.fillRect(-bw / 2, -bh / 2, bw, 5);
+              c.fillStyle = fillCol;
+              c.strokeStyle = subStroke;
+              if (isDouble) {
+                c.beginPath();
+                c.roundRect(-bw / 2 + 6, -bh / 2 + 10, bw / 2 - 9, 15, 3);
+                c.roundRect(3, -bh / 2 + 10, bw / 2 - 9, 15, 3);
+                c.fill();
+                c.stroke();
+              } else {
+                c.beginPath();
+                c.roundRect(-bw / 2 + 7, -bh / 2 + 10, bw - 14, 15, 3);
+                c.fill();
+                c.stroke();
+              }
+              c.beginPath();
+              c.moveTo(-bw / 2, -bh / 2 + 34);
+              c.lineTo(bw / 2, -bh / 2 + 34);
+              c.moveTo(-bw / 2, -bh / 2 + 40);
+              c.lineTo(bw / 2, -bh / 2 + 40);
+              c.stroke();
+              break;
+            }
+            case "sofa": {
+              c.beginPath();
+              c.roundRect(-bw / 2, -bh / 2, bw, bh, 5);
+              c.fill();
+              c.stroke();
+              c.strokeStyle = subStroke;
+              c.beginPath();
+              c.roundRect(-bw / 2 + 2, -bh / 2 + 2, bw - 4, 10, 3);
+              c.roundRect(-bw / 2 + 2, -bh / 2 + 2, 10, bh - 4, 3);
+              c.roundRect(bw / 2 - 12, -bh / 2 + 2, 10, bh - 4, 3);
+              c.stroke();
+              const seatW = (bw - 24) / 3;
+              c.beginPath();
+              c.moveTo(-bw / 2 + 12 + seatW, -bh / 2 + 12);
+              c.lineTo(-bw / 2 + 12 + seatW, bh / 2 - 2);
+              c.moveTo(-bw / 2 + 12 + seatW * 2, -bh / 2 + 12);
+              c.lineTo(-bw / 2 + 12 + seatW * 2, bh / 2 - 2);
+              c.stroke();
+              break;
+            }
+            case "dining": {
+              c.strokeStyle = subStroke;
+              const cw = 18,
+                ch = 8;
+              [
+                [-20, -bh / 2],
+                [2, -bh / 2],
+                [-20, bh / 2 - ch],
+                [2, bh / 2 - ch],
+              ].forEach(([cx, cy]) => {
+                c.beginPath();
+                c.roundRect(cx, cy, cw, ch, 2);
+                c.fill();
+                c.stroke();
+              });
+              c.strokeStyle = strokeCol;
+              c.beginPath();
+              c.roundRect(-bw / 2 + 4, -bh / 2 + 10, bw - 8, bh - 20, 4);
+              c.fill();
+              c.stroke();
+              break;
+            }
+            case "kitchen": {
+              c.fillRect(-bw / 2, -bh / 2, bw, bh);
+              c.strokeRect(-bw / 2, -bh / 2, bw, bh);
+              c.strokeStyle = subStroke;
+              c.beginPath();
+              c.roundRect(-bw / 2 + 6, -bh / 2 + 5, 28, bh - 10, 3);
+              c.stroke();
+              c.beginPath();
+              c.arc(-bw / 2 + 20, 0, 2.5, 0, Math.PI * 2);
+              c.stroke();
+              const stoveX = bw / 2 - 26;
+              c.beginPath();
+              c.arc(stoveX - 6, 0, 6.5, 0, Math.PI * 2);
+              c.stroke();
+              c.beginPath();
+              c.arc(stoveX + 10, 0, 6.5, 0, Math.PI * 2);
+              c.stroke();
+              break;
+            }
+            case "toilet": {
+              c.beginPath();
+              c.roundRect(-bw / 2, -bh / 2, bw, 11, 2);
+              c.fill();
+              c.stroke();
+              c.beginPath();
+              c.ellipse(0, 4, bw / 2 - 2, (bh - 11) / 2, 0, 0, Math.PI * 2);
+              c.fill();
+              c.stroke();
+              c.strokeStyle = subStroke;
+              c.beginPath();
+              c.ellipse(0, 4, bw / 2 - 6, (bh - 19) / 2, 0, 0, Math.PI * 2);
+              c.stroke();
+              break;
+            }
+            case "bathtub": {
+              c.beginPath();
+              c.roundRect(-bw / 2, -bh / 2, bw, bh, 4);
+              c.fill();
+              c.stroke();
+              c.strokeStyle = subStroke;
+              c.beginPath();
+              c.roundRect(-bw / 2 + 5, -bh / 2 + 5, bw - 10, bh - 10, 10);
+              c.stroke();
+              c.beginPath();
+              c.arc(bw / 2 - 14, 0, 3, 0, Math.PI * 2);
+              c.stroke();
+              break;
+            }
+            case "tv": {
+              c.fillRect(-bw / 2, -bh / 2, bw, bh);
+              c.strokeRect(-bw / 2, -bh / 2, bw, bh);
+              c.lineWidth = 3 / avgScale;
+              c.beginPath();
+              c.moveTo(-bw / 2 + 12, -bh / 2 + 5);
+              c.lineTo(bw / 2 - 12, -bh / 2 + 5);
+              c.stroke();
+              break;
+            }
+            case "wardrobe": {
+              c.fillRect(-bw / 2, -bh / 2, bw, bh);
+              c.strokeRect(-bw / 2, -bh / 2, bw, bh);
+              c.strokeStyle = subStroke;
+              c.beginPath();
+              c.moveTo(-bw / 2, -bh / 2);
+              c.lineTo(bw / 2, bh / 2);
+              c.moveTo(bw / 2, -bh / 2);
+              c.lineTo(-bw / 2, bh / 2);
+              c.stroke();
+              break;
+            }
+          }
+          c.restore();
+        }
+
+        function drawItem(
+          c,
+          item,
+          theme,
+          showDims,
+          isHighlightDelete = false,
+          isPreview = false,
+          isSelected = false,
+        ) {
+          if (item.type === "furniture") {
+            drawFurniture(
+              c,
+              item,
+              theme,
+              isHighlightDelete,
+              isPreview,
+              isSelected,
+            );
+            return;
+          }
+
+          const isLight = theme === "light";
+          c.save();
+
+          if (item.type === "area") {
+            const x = Math.min(item.x1, item.x2);
+            const y = Math.min(item.y1, item.y2);
+            const w = Math.abs(item.x2 - item.x1);
+            const h = Math.abs(item.y2 - item.y1);
+
+            c.fillStyle = isHighlightDelete
+              ? "rgba(244, 63, 94, 0.25)"
+              : isSelected
+                ? "rgba(56, 189, 248, 0.22)"
+                : isLight
+                  ? "rgba(14, 165, 233, 0.08)"
+                  : "rgba(56, 189, 248, 0.12)";
+            c.strokeStyle = isHighlightDelete
+              ? "#f43f5e"
+              : isSelected
+                ? "#38bdf8"
+                : isLight
+                  ? "#0284c7"
+                  : "#38bdf8";
+            c.lineWidth = isSelected ? 2.2 : 1.5;
+            c.setLineDash([6, 4]);
+            c.fillRect(x, y, w, h);
+            c.strokeRect(x, y, w, h);
+            c.setLineDash([]);
+
+            if (showDims && w > 10 && h > 10) {
+              const wm = pxToMeters(w);
+              const hm = pxToMeters(h);
+              const areaM2 = wm * hm;
+              const ping = areaM2 * PING_FACTOR;
+              const cx = x + w / 2;
+              const cy = y + h / 2;
+
+              c.font = 'bold 12px "Microsoft JhengHei", sans-serif';
+              c.textAlign = "center";
+              c.textBaseline = "middle";
+              c.fillStyle = isHighlightDelete
+                ? "#f43f5e"
+                : isLight
+                  ? "#0369a1"
+                  : "#38bdf8";
+              c.fillText(`${ping.toFixed(2)} 坪`, cx, cy - 8);
+              c.font = '11px "Microsoft JhengHei", sans-serif';
+              c.fillStyle = isLight ? "#475569" : "#94a3b8";
+              c.fillText(
+                `${areaM2.toFixed(1)} m² (${wm.toFixed(1)}×${hm.toFixed(1)}m)`,
+                cx,
+                cy + 9,
+              );
+            }
+          } else if (item.type === "outer-wall" || item.type === "inner-wall") {
+            const isOuter = item.type === "outer-wall";
+            c.strokeStyle = isHighlightDelete
+              ? "#f43f5e"
+              : isSelected || isPreview
+                ? "#38bdf8"
+                : isLight
+                  ? isOuter
+                    ? "#0f172a"
+                    : "#475569"
+                  : isOuter
+                    ? "#f8fafc"
+                    : "#94a3b8";
+            c.lineWidth = isOuter ? 7 : 3.5;
+            c.lineCap = "square";
+            c.beginPath();
+            c.moveTo(item.x1, item.y1);
+            c.lineTo(item.x2, item.y2);
+            c.stroke();
+
+            if (showDims) {
+              const lengthPx = dist(
+                { x: item.x1, y: item.y1 },
+                { x: item.x2, y: item.y2 },
+              );
+              if (lengthPx >= 15) {
+                drawLineDimension(
+                  c,
+                  item.x1,
+                  item.y1,
+                  item.x2,
+                  item.y2,
+                  pxToMeters(lengthPx),
+                  isLight,
+                  isPreview || isSelected,
+                );
+              }
+            }
+          } else if (item.type === "door") {
+            const len = dist(
+              { x: item.x1, y: item.y1 },
+              { x: item.x2, y: item.y2 },
+            );
+            if (len > 4) {
+              const angle = Math.atan2(item.y2 - item.y1, item.x2 - item.x1);
+              const flip = item.flip || 1;
+              c.translate(item.x1, item.y1);
+              c.rotate(angle);
+              c.scale(1, flip);
+
+              c.strokeStyle = isLight ? "#ffffff" : "#0b1120";
+              c.lineWidth = 9;
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(len, 0);
+              c.stroke();
+
+              c.strokeStyle = isHighlightDelete
+                ? "#f43f5e"
+                : isSelected
+                  ? "#38bdf8"
+                  : isLight
+                    ? "#d97706"
+                    : "#f59e0b";
+              c.lineWidth = 3;
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(0, -len);
+              c.stroke();
+
+              c.lineWidth = 1.5;
+              c.setLineDash([4, 3]);
+              c.beginPath();
+              c.arc(0, 0, len, -Math.PI / 2, 0);
+              c.stroke();
+              c.setLineDash([]);
+            }
+          } else if (item.type === "window") {
+            const len = dist(
+              { x: item.x1, y: item.y1 },
+              { x: item.x2, y: item.y2 },
+            );
+            if (len > 4) {
+              const angle = Math.atan2(item.y2 - item.y1, item.x2 - item.x1);
+              c.translate(item.x1, item.y1);
+              c.rotate(angle);
+
+              c.fillStyle = isLight ? "#e0f2fe" : "#0c4a6e";
+              c.fillRect(0, -4, len, 8);
+
+              c.strokeStyle = isHighlightDelete
+                ? "#f43f5e"
+                : isSelected
+                  ? "#f59e0b"
+                  : isLight
+                    ? "#0284c7"
+                    : "#38bdf8";
+              c.lineWidth = isSelected ? 2.4 : 1.8;
+              c.strokeRect(0, -4, len, 8);
+              c.beginPath();
+              c.moveTo(0, 0);
+              c.lineTo(len, 0);
+              c.stroke();
+            }
+          } else if (item.type === "label") {
+            const box = getLabelBox(item);
+            const rot = item.rotation || 0;
+            c.translate(item.x, item.y);
+            c.rotate((rot * Math.PI) / 180);
+
+            c.fillStyle = isHighlightDelete
+              ? "rgba(244, 63, 94, 0.9)"
+              : isSelected
+                ? "rgba(56, 189, 248, 0.25)"
+                : isLight
+                  ? "rgba(255, 255, 255, 0.92)"
+                  : "rgba(15, 23, 42, 0.88)";
+            c.strokeStyle = isHighlightDelete
+              ? "#f43f5e"
+              : isSelected
+                ? "#38bdf8"
+                : isLight
+                  ? "#334155"
+                  : "#38bdf8";
+            c.lineWidth = isSelected ? 2.2 : 1.5;
+
+            c.beginPath();
+            c.roundRect(-box.w / 2, -box.h / 2, box.w, box.h, 6);
+            c.fill();
+            c.stroke();
+
+            c.font = `bold ${box.fontSize}px "Microsoft JhengHei", sans-serif`;
+            c.fillStyle = isHighlightDelete
+              ? "#ffffff"
+              : isLight
+                ? "#0f172a"
+                : "#f1f5f9";
+            c.textAlign = "center";
+            c.textBaseline = "middle";
+            c.fillText(item.text, 0, 1);
+          }
+
+          c.restore();
+        }
+
+        function drawLineDimension(
+          c,
+          x1,
+          y1,
+          x2,
+          y2,
+          meters,
+          isLight,
+          isAccent,
+        ) {
+          const midX = (x1 + x2) / 2;
+          const midY = (y1 + y2) / 2;
+          const text = `${meters.toFixed(2)}m`;
+
+          const dx = x2 - x1;
+          const dy = y2 - y1;
+          const len = Math.hypot(dx, dy) || 1;
+          const offsetX = (-dy / len) * 14;
+          const offsetY = (dx / len) * 14;
+
+          c.save();
+          c.font = isAccent ? "bold 12px monospace" : "11px monospace";
+          const tw = c.measureText(text).width;
+
+          c.fillStyle = isAccent
+            ? "#0284c7"
+            : isLight
+              ? "rgba(255, 255, 255, 0.85)"
+              : "rgba(15, 23, 42, 0.85)";
+          c.fillRect(
+            midX + offsetX - tw / 2 - 3,
+            midY + offsetY - 8,
+            tw + 6,
+            16,
+          );
+
+          c.fillStyle = isAccent ? "#ffffff" : isLight ? "#334155" : "#38bdf8";
+          c.textAlign = "center";
+          c.textBaseline = "middle";
+          c.fillText(text, midX + offsetX, midY + offsetY);
+          c.restore();
+        }
+
+        function render() {
+          const rect = container.getBoundingClientRect();
+          drawScene(ctx, rect.width, rect.height, "dark");
+        }
+
+        function handleStart(e) {
+          if (e.type === "mousedown" && e.button !== 0) return;
+          const rawPt = getPointerPos(e);
+
+          if (state.tool === "select") {
+            if (state.selectedIdx >= 0 && state.items[state.selectedIdx]) {
+              const curItem = state.items[state.selectedIdx];
+              const handleHit = hitTestHandles(rawPt, curItem);
+              if (handleHit) {
+                if (curItem.type === "area") {
+                  const minX = Math.min(curItem.x1, curItem.x2);
+                  const maxX = Math.max(curItem.x1, curItem.x2);
+                  const minY = Math.min(curItem.y1, curItem.y2);
+                  const maxY = Math.max(curItem.y1, curItem.y2);
+                  curItem.x1 = minX;
+                  curItem.x2 = maxX;
+                  curItem.y1 = minY;
+                  curItem.y2 = maxY;
+                }
+                state.dragMode = handleHit.mode;
+                state.dragStartPt = rawPt;
+                state.dragInitialItem = JSON.parse(JSON.stringify(curItem));
+                state.preDragSnapshot = JSON.stringify(state.items);
+                state.hasDragged = false;
+                return;
+              }
+            }
+
+            const hit = findHitItem(rawPt);
+            state.selectedIdx = hit;
+            updateFloatingBars();
+
+            if (hit !== -1) {
+              state.dragMode = "move";
+              state.dragStartPt = rawPt;
+              state.dragInitialItem = JSON.parse(
+                JSON.stringify(state.items[hit]),
+              );
+              state.preDragSnapshot = JSON.stringify(state.items);
+              state.hasDragged = false;
+            } else {
+              state.dragMode = null;
+            }
+            render();
+            return;
+          }
+
+          if (state.tool === "eraser") {
+            const hit = findHitItem(rawPt);
+            if (hit !== -1) {
+              pushHistory();
+              state.items.splice(hit, 1);
+              state.hoverDeleteIdx = -1;
+              saveToLocal();
+              render();
+              showToast("已刪除選取物件");
+            }
+            return;
+          }
+
+          if (state.tool === "furniture") {
+            const pt = snapPoint(rawPt.x, rawPt.y);
+            const meta = FURNITURE_META[state.activeFurniture] || {
+              w: 50,
+              h: 50,
+            };
+            pushHistory();
+            state.items.push({
+              type: "furniture",
+              kind: state.activeFurniture,
+              x: pt.x,
+              y: pt.y,
+              w: meta.w,
+              h: meta.h,
+              rotation: state.furnitureRotation,
+            });
+            saveToLocal();
+            render();
+            return;
+          }
+
+          if (state.tool === "label") {
+            const pt = snapPoint(rawPt.x, rawPt.y);
+            const customText = customLabelInput.value.trim();
+            const labelText = customText || state.activeLabel;
+            if (!labelText) {
+              showToast("請先選擇或輸入空間名稱", true);
+              return;
+            }
+            pushHistory();
+            state.items.push({
+              type: "label",
+              x: pt.x,
+              y: pt.y,
+              text: labelText,
+              fontSize: 14,
+              rotation: 0,
+            });
+            saveToLocal();
+            render();
+            return;
+          }
+
+          const pt = snapPoint(rawPt.x, rawPt.y);
+          state.isDrawing = true;
+          state.startPt = pt;
+          state.currentPt = pt;
+          render();
+        }
+
+        function handleMove(e) {
+          const rawPt = getPointerPos(e);
+
+          if (state.tool === "select") {
+            if (state.dragMode && state.selectedIdx >= 0) {
+              if (e.cancelable) e.preventDefault();
+              const item = state.items[state.selectedIdx];
+              const init = state.dragInitialItem;
+              const dx = rawPt.x - state.dragStartPt.x;
+              const dy = rawPt.y - state.dragStartPt.y;
+
+              if (Math.hypot(dx, dy) > 2) state.hasDragged = true;
+
+              if (state.dragMode === "move") {
+                if (item.type === "label" || item.type === "furniture") {
+                  const moved = snapPoint(init.x + dx, init.y + dy);
+                  item.x = moved.x;
+                  item.y = moved.y;
+                } else {
+                  const movedP1 = snapPoint(init.x1 + dx, init.y1 + dy);
+                  const actualDx = movedP1.x - init.x1;
+                  const actualDy = movedP1.y - init.y1;
+                  item.x1 = init.x1 + actualDx;
+                  item.y1 = init.y1 + actualDy;
+                  item.x2 = init.x2 + actualDx;
+                  item.y2 = init.y2 + actualDy;
+                }
+              } else if (state.dragMode === "handle-1") {
+                const pt = snapPoint(rawPt.x, rawPt.y);
+                item.x1 = pt.x;
+                item.y1 = pt.y;
+              } else if (state.dragMode === "handle-2") {
+                const pt = snapPoint(rawPt.x, rawPt.y);
+                item.x2 = pt.x;
+                item.y2 = pt.y;
+              } else if (state.dragMode.startsWith("area-")) {
+                const pt = snapPoint(rawPt.x, rawPt.y);
+                if (state.dragMode === "area-tl") {
+                  item.x1 = pt.x;
+                  item.y1 = pt.y;
+                }
+                if (state.dragMode === "area-tr") {
+                  item.x2 = pt.x;
+                  item.y1 = pt.y;
+                }
+                if (state.dragMode === "area-br") {
+                  item.x2 = pt.x;
+                  item.y2 = pt.y;
+                }
+                if (state.dragMode === "area-bl") {
+                  item.x1 = pt.x;
+                  item.y2 = pt.y;
+                }
+              } else if (state.dragMode === "furn-resize") {
+                const local = worldToLocal(
+                  item.x,
+                  item.y,
+                  item.rotation || 0,
+                  rawPt.x,
+                  rawPt.y,
+                );
+                item.w = Math.round(
+                  Math.max(20, Math.min(320, Math.abs(local.x) * 2)),
+                );
+                item.h = Math.round(
+                  Math.max(20, Math.min(320, Math.abs(local.y) * 2)),
+                );
+              } else if (
+                state.dragMode === "furn-rotate" ||
+                state.dragMode === "label-rotate"
+              ) {
+                let deg =
+                  (Math.atan2(rawPt.y - item.y, rawPt.x - item.x) * 180) /
+                    Math.PI +
+                  90;
+                if (state.snapToGrid) deg = Math.round(deg / 15) * 15;
+                item.rotation = ((Math.round(deg) % 360) + 360) % 360;
+                updateFloatingBars();
+              } else if (state.dragMode === "label-resize") {
+                const local = worldToLocal(
+                  item.x,
+                  item.y,
+                  item.rotation || 0,
+                  rawPt.x,
+                  rawPt.y,
+                );
+                item.fontSize = Math.round(
+                  Math.max(10, Math.min(42, Math.abs(local.y) * 1.15)),
+                );
+              }
+
+              updateStats();
+              render();
+              return;
+            }
+
+            if (e.type === "mousemove") {
+              const selItem =
+                state.selectedIdx >= 0 ? state.items[state.selectedIdx] : null;
+              const handle = selItem ? hitTestHandles(rawPt, selItem) : null;
+              if (handle) {
+                canvas.style.cursor =
+                  handle.kind === "rotate" ? "grab" : "nwse-resize";
+              } else if (findHitItem(rawPt) !== -1) {
+                canvas.style.cursor = "move";
+              } else {
+                canvas.style.cursor = "default";
+              }
+            }
+            return;
+          }
+
+          if (state.tool === "eraser" && !state.isDrawing) {
+            const hit = findHitItem(rawPt);
+            if (hit !== state.hoverDeleteIdx) {
+              state.hoverDeleteIdx = hit;
+              canvas.style.cursor = hit !== -1 ? "pointer" : "crosshair";
+              render();
+            }
+            return;
+          }
+
+          if (state.tool === "furniture" && e.type === "mousemove") {
+            state.hoverPt = rawPt;
+            render();
+            return;
+          }
+
+          if (!state.isDrawing) return;
+          if (e.cancelable) e.preventDefault();
+          state.currentPt = snapPoint(rawPt.x, rawPt.y);
+          render();
+        }
+
+        function handleEnd() {
+          if (state.tool === "select" && state.dragMode) {
+            if (state.hasDragged && state.preDragSnapshot) {
+              pushHistory(state.preDragSnapshot);
+              saveToLocal();
+            }
+            state.dragMode = null;
+            state.dragStartPt = null;
+            state.dragInitialItem = null;
+            state.preDragSnapshot = null;
+            state.hasDragged = false;
+            updateFloatingBars();
+            render();
+            return;
+          }
+
+          if (!state.isDrawing) return;
+          state.isDrawing = false;
+
+          const d = dist(state.startPt, state.currentPt);
+          if (d >= 8) {
+            pushHistory();
+            const newItem = {
+              type: state.tool,
+              x1: state.startPt.x,
+              y1: state.startPt.y,
+              x2: state.currentPt.x,
+              y2: state.currentPt.y,
+            };
+            if (state.tool === "door") newItem.flip = 1;
+            state.items.push(newItem);
+            saveToLocal();
+          }
+          state.startPt = null;
+          state.currentPt = null;
+          render();
+        }
+
+        canvas.addEventListener("mousedown", handleStart);
+        window.addEventListener("mousemove", handleMove);
+        window.addEventListener("mouseup", handleEnd);
+        canvas.addEventListener("mouseleave", () => {
+          if (state.hoverPt) {
+            state.hoverPt = null;
+            render();
+          }
+        });
+
+        canvas.addEventListener("touchstart", handleStart, { passive: false });
+        canvas.addEventListener("touchmove", handleMove, { passive: false });
+        canvas.addEventListener("touchend", handleEnd);
+
+        function selectTool(toolId) {
+          state.tool = toolId;
+          state.hoverDeleteIdx = -1;
+          state.hoverPt = null;
+          if (toolId !== "select") state.selectedIdx = -1;
+
+          document.querySelectorAll(".tool-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.tool === toolId);
+          });
+          const meta = TOOL_META[toolId] || { name: toolId, hint: "" };
+          currentToolName.textContent = meta.name;
+          toolHint.textContent = meta.hint;
+          canvas.style.cursor =
+            toolId === "select"
+              ? "default"
+              : toolId === "label"
+                ? "text"
+                : toolId === "furniture"
+                  ? "copy"
+                  : "crosshair";
+          updateFloatingBars();
+          render();
+        }
+
+        document.querySelectorAll(".tool-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            selectTool(btn.dataset.tool);
+            if (btn.dataset.tool === "furniture" && window.innerWidth <= 820) {
+              showToast("點擊畫布擺放，或點右上角「選單」更換家具");
+            }
+          });
+        });
+
+        btnSelScaleUp.addEventListener("click", () => scaleSelectedItem(1.15));
+        btnSelScaleDown.addEventListener("click", () =>
+          scaleSelectedItem(0.87),
+        );
+        btnSelRotate.addEventListener("click", rotateSelectedItem);
+        btnSelFlipDoor.addEventListener("click", flipSelectedDoor);
+        btnSelEditText.addEventListener("click", editSelectedLabel);
+        btnSelDelete.addEventListener("click", deleteSelectedItem);
+
+        document.querySelectorAll("#furnitureChips .chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            document
+              .querySelectorAll("#furnitureChips .chip")
+              .forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            state.activeFurniture = chip.dataset.furn;
+            selectTool("furniture");
+            closeDrawer();
+          });
+        });
+
+        btnQuickRotate.addEventListener("click", rotateFurniturePreset);
+        btnRotatePanel.addEventListener("click", rotateFurniturePreset);
+
+        scaleSelect.addEventListener("change", () => {
+          state.scale = Number(scaleSelect.value) || 0.5;
+          saveToLocal();
+          render();
+          showToast(`比例已切換為 1 格 = ${state.scale} 公尺`);
+        });
+
+        toggleGrid.addEventListener("change", () => {
+          state.showGrid = toggleGrid.checked;
+          render();
+        });
+        toggleSnap.addEventListener("change", () => {
+          state.snapToGrid = toggleSnap.checked;
+        });
+        toggleDims.addEventListener("change", () => {
+          state.showDims = toggleDims.checked;
+          render();
+        });
+
+        projectTitleInput.addEventListener("input", () => {
+          state.projectTitle = projectTitleInput.value;
+          saveToLocal();
+        });
+
+        document.querySelectorAll("#roomChips .chip").forEach((chip) => {
+          chip.addEventListener("click", () => {
+            document
+              .querySelectorAll("#roomChips .chip")
+              .forEach((c) => c.classList.remove("selected"));
+            chip.classList.add("selected");
+            state.activeLabel = chip.dataset.label;
+            customLabelInput.value = "";
+            selectTool("label");
+            closeDrawer();
+          });
+        });
+
+        customLabelInput.addEventListener("focus", () => selectTool("label"));
+
+        document
+          .querySelectorAll("#exportStyleGroup .radio-card")
+          .forEach((card) => {
+            card.addEventListener("click", () => {
+              document
+                .querySelectorAll("#exportStyleGroup .radio-card")
+                .forEach((c) => c.classList.remove("active"));
+              card.classList.add("active");
+              state.exportStyle = card.dataset.style;
+              saveToLocal();
+            });
+          });
+
+        function doUndo() {
+          if (state.history.length === 0) return;
+          state.redoStack.push(JSON.stringify(state.items));
+          state.items = JSON.parse(state.history.pop());
+          state.selectedIdx = -1;
+          updateHistoryButtons();
+          updateFloatingBars();
+          saveToLocal();
+          render();
+        }
+
+        function doRedo() {
+          if (state.redoStack.length === 0) return;
+          state.history.push(JSON.stringify(state.items));
+          state.items = JSON.parse(state.redoStack.pop());
+          state.selectedIdx = -1;
+          updateHistoryButtons();
+          updateFloatingBars();
+          saveToLocal();
+          render();
+        }
+
+        btnUndo.addEventListener("click", doUndo);
+        btnRedo.addEventListener("click", doRedo);
+
+        window.addEventListener("keydown", (e) => {
+          if (document.activeElement.tagName === "INPUT") return;
+          const key = e.key.toLowerCase();
+          if ((e.ctrlKey || e.metaKey) && key === "z") {
+            e.preventDefault();
+            doUndo();
+          } else if ((e.ctrlKey || e.metaKey) && key === "y") {
+            e.preventDefault();
+            doRedo();
+          } else if (key === "r") {
+            if (state.tool === "furniture") {
+              e.preventDefault();
+              rotateFurniturePreset();
+            } else if (state.tool === "select" && state.selectedIdx >= 0) {
+              e.preventDefault();
+              rotateSelectedItem();
+            }
+          } else if (
+            (e.key === "Delete" || e.key === "Backspace") &&
+            state.tool === "select" &&
+            state.selectedIdx >= 0
+          ) {
+            e.preventDefault();
+            deleteSelectedItem();
+          } else if (e.key === "Escape" && state.selectedIdx >= 0) {
+            state.selectedIdx = -1;
+            updateFloatingBars();
+            render();
+          }
+        });
+
+        btnClear.addEventListener("click", () => {
+          if (state.items.length === 0) {
+            showToast("畫布目前已經是空的");
+            return;
+          }
+          if (confirm("確定要清除目前所有繪製的格局圖內容嗎？")) {
+            pushHistory();
+            state.items = [];
+            state.selectedIdx = -1;
+            updateFloatingBars();
+            saveToLocal();
+            render();
+            showToast("已清除畫布");
+          }
+        });
+
+        function openDrawer() {
+          inspector.classList.add("open");
+          drawerBackdrop.classList.add("show");
+        }
+        function closeDrawer() {
+          inspector.classList.remove("open");
+          drawerBackdrop.classList.remove("show");
+        }
+        btnToggleInspector.addEventListener("click", () => {
+          inspector.classList.contains("open") ? closeDrawer() : openDrawer();
+        });
+        drawerBackdrop.addEventListener("click", closeDrawer);
+
+        btnExport.addEventListener("click", () => {
+          if (state.items.length === 0) {
+            showToast("畫布尚無內容，請先繪製格局再匯出", true);
+            return;
+          }
+
+          const rect = container.getBoundingClientRect();
+          const exportScale = 2;
+          const headerH = 54;
+          const footerH = 36;
+          const outW = Math.floor(rect.width);
+          const outH = Math.floor(rect.height) + headerH + footerH;
+
+          const offCanvas = document.createElement("canvas");
+          offCanvas.width = outW * exportScale;
+          offCanvas.height = outH * exportScale;
+          const octx = offCanvas.getContext("2d");
+          octx.scale(exportScale, exportScale);
+
+          const isLight = state.exportStyle === "light";
+
+          octx.fillStyle = isLight ? "#ffffff" : "#0b1120";
+          octx.fillRect(0, 0, outW, outH);
+
+          octx.save();
+          octx.translate(0, headerH);
+          drawScene(octx, rect.width, rect.height, state.exportStyle, {
+            isExport: true,
+            forceGrid: state.showGrid,
+            forceDims: state.showDims,
+          });
+          octx.restore();
+
+          octx.fillStyle = isLight ? "#f8fafc" : "#111827";
+          octx.fillRect(0, 0, outW, headerH);
+          octx.strokeStyle = isLight ? "#cbd5e1" : "#334155";
+          octx.lineWidth = 1;
+          octx.beginPath();
+          octx.moveTo(0, headerH);
+          octx.lineTo(outW, headerH);
+          octx.stroke();
+
+          const titleText = state.projectTitle.trim() || "房屋格局示意圖";
+          octx.fillStyle = isLight ? "#0f172a" : "#f1f5f9";
+          octx.font = 'bold 18px "Microsoft JhengHei", sans-serif';
+          octx.textAlign = "left";
+          octx.textBaseline = "middle";
+          octx.fillText(titleText, 20, headerH / 2);
+
+          octx.fillStyle = isLight ? "#475569" : "#38bdf8";
+          octx.font = "bold 13px sans-serif";
+          octx.textAlign = "right";
+          octx.fillText("N ↑", outW - 20, headerH / 2);
+
+          const fy = outH - footerH;
+          octx.fillStyle = isLight ? "#f8fafc" : "#111827";
+          octx.fillRect(0, fy, outW, footerH);
+          octx.beginPath();
+          octx.moveTo(0, fy);
+          octx.lineTo(outW, fy);
+          octx.stroke();
+
+          octx.fillStyle = isLight ? "#64748b" : "#94a3b8";
+          octx.font = '12px "Microsoft JhengHei", sans-serif';
+          octx.textAlign = "left";
+          octx.fillText(
+            `比例尺：1 格 = ${state.scale} 公尺 ｜ 總計：${statTotalPing.textContent}`,
+            20,
+            fy + footerH / 2,
+          );
+
+          octx.textAlign = "right";
+          octx.fillText(
+            "本圖僅供格局參考，實際尺寸以現場丈量為準",
+            outW - 20,
+            fy + footerH / 2,
+          );
+
+          const now = new Date();
+          const dateStr = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}${String(now.getDate()).padStart(2, "0")}`;
+          const safeName = titleText.replace(/[\\/:*?"<>|]/g, "_");
+          const link = document.createElement("a");
+          link.download = `${safeName}_${dateStr}.jpg`;
+          link.href = offCanvas.toDataURL("image/jpeg", 0.94);
+          link.click();
+
+          showToast("JPG 格局圖已匯出下載！");
+        });
+
+        loadFromLocal();
+        updateStats();
+        updateHistoryButtons();
+        updateFloatingBars();
+        window.addEventListener("resize", resizeCanvas);
+        resizeCanvas();
+      })();
+    </script>
+  </body>
+</html>
