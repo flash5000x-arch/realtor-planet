@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>房貸試算｜房仲宇宙 05 號行星</title>
+    <style>
+      /* =========================================================
+       1. 宇宙翡翠科技玻璃風色彩變數
+       ========================================================= */
+      :root {
+        --bg-top: #041218;
+        --bg-mid: #08232e;
+        --bg-bottom: #0b2d36;
+        --cyan-light: #a5f3fc;
+        --cyan-main: #22d3ee;
+        --emerald-main: #34d399;
+        --gold-light: #fde68a;
+        --gold-main: #f59e0b;
+        --glass-bg: rgba(9, 28, 38, 0.72);
+        --glass-card: rgba(12, 36, 48, 0.64);
+        --glass-border: rgba(103, 232, 249, 0.24);
+        --text-main: #f8fafc;
+        --text-sub: #cbd5e1;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        min-height: 100vh;
+        font-family:
+          "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui,
+          sans-serif;
+        color: var(--text-main);
+        background: linear-gradient(
+          160deg,
+          var(--bg-top) 0%,
+          var(--bg-mid) 52%,
+          var(--bg-bottom) 100%
+        );
+        line-height: 1.65;
+        overflow-x: hidden;
+        position: relative;
+      }
+
+      /* 背景星雲光暈 */
+      .cosmic-bg {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .bg-glow {
+        position: absolute;
+        border-radius: 50%;
+      }
+
+      .glow-1 {
+        width: 62vw;
+        height: 62vw;
+        top: -18vw;
+        right: -14vw;
+        background: radial-gradient(
+          circle,
+          rgba(34, 211, 238, 0.2) 0%,
+          transparent 66%
+        );
+      }
+
+      .glow-2 {
+        width: 58vw;
+        height: 58vw;
+        bottom: -20vw;
+        left: -14vw;
+        background: radial-gradient(
+          circle,
+          rgba(52, 211, 153, 0.18) 0%,
+          transparent 66%
+        );
+      }
+
+      /* =========================================================
+       2. 頂部導覽列
+       ========================================================= */
+      .top-nav {
+        position: sticky;
+        top: 12px;
+        z-index: 90;
+        width: min(1140px, calc(100% - 24px));
+        margin: 12px auto 0;
+        padding: 10px 16px;
+        border-radius: 18px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .back-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        text-decoration: none;
+        color: var(--cyan-light);
+        font-weight: 700;
+        font-size: 0.92rem;
+        padding: 7px 14px;
+        border-radius: 12px;
+        background: rgba(34, 211, 238, 0.14);
+        border: 1px solid rgba(103, 232, 249, 0.36);
+        transition: all 0.22s ease;
+      }
+
+      .back-btn:hover {
+        background: rgba(34, 211, 238, 0.28);
+        transform: translateX(-2px);
+      }
+
+      .planet-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .nav-pill {
+        text-decoration: none;
+        color: var(--text-sub);
+        font-size: 0.84rem;
+        font-weight: 600;
+        padding: 6px 12px;
+        border-radius: 10px;
+        transition: all 0.2s ease;
+      }
+
+      .nav-pill:hover {
+        color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .nav-pill.active {
+        color: #052028;
+        background: linear-gradient(
+          135deg,
+          var(--cyan-light),
+          var(--cyan-main)
+        );
+      }
+
+      /* =========================================================
+       3. 主容器與玻璃卡片
+       ========================================================= */
+      .container {
+        width: min(1040px, calc(100% - 28px));
+        margin: 26px auto 60px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .glass-card {
+        background: var(--glass-card);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 26px;
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32);
+      }
+
+      .planet-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: rgba(34, 211, 238, 0.16);
+        border: 1px solid rgba(103, 232, 249, 0.38);
+        color: var(--cyan-light);
+        margin-bottom: 10px;
+      }
+
+      .page-title {
+        font-size: 1.8rem;
+        font-weight: 800;
+        color: #ffffff;
+        margin-bottom: 6px;
+      }
+
+      .page-desc {
+        font-size: 0.94rem;
+        color: var(--text-sub);
+      }
+
+      .part-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 18px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .part-title {
+        font-size: 1.24rem;
+        font-weight: 800;
+        color: var(--cyan-light);
+      }
+
+      .part-sub {
+        font-size: 0.84rem;
+        color: var(--text-sub);
+      }
+
+      /* =========================================================
+       4. 表單輸入與結果呈現區
+       ========================================================= */
+      .calc-grid {
+        display: grid;
+        grid-template-columns: 1.1fr 0.9fr;
+        gap: 24px;
+        align-items: stretch;
+      }
+
+      .inputs-col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .field-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .field-label {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .field-unit {
+        font-size: 0.8rem;
+        color: var(--cyan-light);
+        font-weight: 600;
+      }
+
+      .num-input {
+        width: 100%;
+        padding: 12px 14px;
+        border-radius: 13px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(5, 16, 24, 0.72);
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 1.05rem;
+        font-weight: 700;
+        outline: none;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .num-input:focus {
+        border-color: var(--cyan-main);
+        box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2);
+      }
+
+      .quick-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-top: 2px;
+      }
+
+      .pill-btn {
+        appearance: none;
+        padding: 5px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-sub);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .pill-btn:hover {
+        color: #ffffff;
+        border-color: var(--cyan-main);
+        background: rgba(34, 211, 238, 0.18);
+      }
+
+      .result-box {
+        background: rgba(5, 18, 26, 0.65);
+        border: 1px solid rgba(103, 232, 249, 0.28);
+        border-radius: 20px;
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 12px;
+      }
+
+      .result-caption {
+        font-size: 0.88rem;
+        color: var(--text-sub);
+        font-weight: 600;
+      }
+
+      .result-highlight {
+        font-size: 2.1rem;
+        font-weight: 900;
+        color: var(--gold-light);
+        line-height: 1.15;
+      }
+
+      .result-highlight.emerald {
+        color: var(--emerald-main);
+      }
+
+      .sub-metrics {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding-top: 10px;
+        border-top: 1px dashed rgba(255, 255, 255, 0.14);
+      }
+
+      .metric-item {
+        background: rgba(255, 255, 255, 0.04);
+        padding: 10px 12px;
+        border-radius: 12px;
+      }
+
+      .metric-label {
+        font-size: 0.76rem;
+        color: var(--text-sub);
+      }
+
+      .metric-val {
+        font-size: 0.98rem;
+        font-weight: 700;
+        color: #ffffff;
+        margin-top: 2px;
+      }
+
+      .btn-apply {
+        margin-top: 4px;
+        appearance: none;
+        border: none;
+        padding: 11px 16px;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          var(--cyan-light),
+          var(--cyan-main)
+        );
+        color: #052028;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+
+      .btn-apply:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(34, 211, 238, 0.35);
+      }
+
+      /* =========================================================
+       5. 攤還明細表格（前 12 期預覽）
+       ========================================================= */
+      .table-wrap {
+        margin-top: 16px;
+        overflow-x: auto;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.86rem;
+        text-align: right;
+      }
+
+      th,
+      td {
+        padding: 10px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      th {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--cyan-light);
+        font-weight: 700;
+      }
+
+      td:first-child,
+      th:first-child {
+        text-align: center;
+      }
+
+      .note-foot {
+        margin-top: 12px;
+        font-size: 0.8rem;
+        color: var(--text-sub);
+      }
+
+      .site-footer {
+        text-align: center;
+        padding: 12px 16px 36px;
+        font-size: 0.82rem;
+        color: rgba(203, 213, 225, 0.65);
+      }
+
+      @media (max-width: 780px) {
+        .calc-grid {
+          grid-template-columns: 1fr;
+        }
+        .glass-card {
+          padding: 20px 16px;
+        }
+        .page-title {
+          font-size: 1.5rem;
+        }
+        .result-highlight {
+          font-size: 1.75rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 背景光暈 -->
+    <div class="cosmic-bg" aria-hidden="true">
+      <div class="bg-glow glow-1"></div>
+      <div class="bg-glow glow-2"></div>
+    </div>
+
+    <!-- ==================== 頂部導覽列 ==================== -->
+    <nav class="top-nav" aria-label="星球導覽列">
+      <a class="back-btn" href="index.html">← 返回房仲宇宙</a>
+      <div class="planet-links">
+        <a class="nav-pill" href="planet1.html">01 房仲的家</a>
+        <a class="nav-pill" href="planet2.html">02 待售物件</a>
+        <a class="nav-pill" href="planet3.html">03 格局圖</a>
+        <a class="nav-pill" href="planet4.html">04 遊戲室</a>
+        <a class="nav-pill active" href="planet5.html">05 房貸試算</a>
+      </div>
+    </nav>
+
+    <!-- ==================== 主內容區 ==================== -->
+    <main class="container">
+      <!-- 頂部標題卡 -->
+      <section class="glass-card">
+        <span class="planet-badge">🪐 05 號行星・房貸試算</span>
+        <h1 class="page-title">智慧房貸額度與月付試算</h1>
+        <p class="page-desc">
+          分兩步驟快速估算購屋負擔：先由「房屋金額 ×
+          貸款成數」算出貸款額度，再依「貸款金額 × 利率 ×
+          期數」試算每月應繳金額。
+        </p>
+      </section>
+
+      <!-- 第一部分：房屋金額 × 貸款成數 → 貸款金額 -->
+      <section class="glass-card" aria-label="第一部分：貸款金額試算">
+        <div class="part-header">
+          <h2 class="part-title">第一部分：貸款金額試算</h2>
+          <span class="part-sub">輸入房屋金額與貸款成數，即時換算貸款金額</span>
+        </div>
+
+        <div class="calc-grid">
+          <div class="inputs-col">
+            <div class="field-group">
+              <label class="field-label" for="housePriceInput">
+                <span>房屋金額</span>
+                <span class="field-unit">單位：萬元</span>
+              </label>
+              <input
+                id="housePriceInput"
+                class="num-input"
+                type="number"
+                min="0"
+                step="10"
+                value="1500"
+              />
+              <div class="quick-pills">
+                <button type="button" class="pill-btn" data-price="1000">
+                  1,000 萬
+                </button>
+                <button type="button" class="pill-btn" data-price="1500">
+                  1,500 萬
+                </button>
+                <button type="button" class="pill-btn" data-price="2000">
+                  2,000 萬
+                </button>
+                <button type="button" class="pill-btn" data-price="2500">
+                  2,500 萬
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="ltvRatioInput">
+                <span>貸款成數</span>
+                <span class="field-unit">單位：成（例如 80 代表 8 成）</span>
+              </label>
+              <input
+                id="ltvRatioInput"
+                class="num-input"
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                value="80"
+              />
+              <div class="quick-pills">
+                <button type="button" class="pill-btn" data-ltv="70">
+                  7 成 (70)
+                </button>
+                <button type="button" class="pill-btn" data-ltv="75">
+                  7.5 成 (75)
+                </button>
+                <button type="button" class="pill-btn" data-ltv="80">
+                  8 成 (80)
+                </button>
+                <button type="button" class="pill-btn" data-ltv="85">
+                  8.5 成 (85)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-caption">估算貸款金額</div>
+            <div class="result-highlight" id="loanAmountDisplay">
+              1,200 萬元
+            </div>
+            <div class="sub-metrics">
+              <div class="metric-item">
+                <div class="metric-label">貸款金額（元）</div>
+                <div class="metric-val" id="loanYuanDisplay">$12,000,000</div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-label">預估自備款（不含稅費）</div>
+                <div class="metric-val" id="downPaymentDisplay">300 萬元</div>
+              </div>
+            </div>
+            <button type="button" class="btn-apply" id="sendToPart2Btn">
+              ↓ 將此貸款金額帶入第二部分算月付
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 第二部分：貸款金額 × 利率 × 期數 → 每月應繳金額 -->
+      <section
+        class="glass-card"
+        id="part2Section"
+        aria-label="第二部分：每月應繳金額試算"
+      >
+        <div class="part-header">
+          <h2 class="part-title">第二部分：每月應繳金額試算（本息均攤）</h2>
+          <span class="part-sub"
+            >輸入貸款金額、年利率與期數，計算每月應繳金額</span
+          >
+        </div>
+
+        <div class="calc-grid">
+          <div class="inputs-col">
+            <div class="field-group">
+              <label class="field-label" for="loanPrincipalInput">
+                <span>貸款金額</span>
+                <span class="field-unit">單位：萬元</span>
+              </label>
+              <input
+                id="loanPrincipalInput"
+                class="num-input"
+                type="number"
+                min="0"
+                step="10"
+                value="1200"
+              />
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="interestRateInput">
+                <span>年利率</span>
+                <span class="field-unit">單位：%</span>
+              </label>
+              <input
+                id="interestRateInput"
+                class="num-input"
+                type="number"
+                min="0"
+                max="20"
+                step="0.05"
+                value="2.185"
+              />
+              <div class="quick-pills">
+                <button type="button" class="pill-btn" data-rate="2.06">
+                  2.06%
+                </button>
+                <button type="button" class="pill-btn" data-rate="2.185">
+                  2.185%
+                </button>
+                <button type="button" class="pill-btn" data-rate="2.35">
+                  2.35%
+                </button>
+                <button type="button" class="pill-btn" data-rate="2.5">
+                  2.50%
+                </button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="termsInput">
+                <span>還款期數</span>
+                <span class="field-unit"
+                  >單位：期（月數，例如 360 期＝30 年）</span
+                >
+              </label>
+              <input
+                id="termsInput"
+                class="num-input"
+                type="number"
+                min="1"
+                max="600"
+                step="12"
+                value="360"
+              />
+              <div class="quick-pills">
+                <button type="button" class="pill-btn" data-terms="240">
+                  240 期 (20年)
+                </button>
+                <button type="button" class="pill-btn" data-terms="360">
+                  360 期 (30年)
+                </button>
+                <button type="button" class="pill-btn" data-terms="480">
+                  480 期 (40年)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-box">
+            <div class="result-caption">每月應繳金額（本息平均攤還）</div>
+            <div class="result-highlight emerald" id="monthlyPaymentDisplay">
+              $45,358 元 / 月
+            </div>
+            <div class="sub-metrics">
+              <div class="metric-item">
+                <div class="metric-label">總利息支出</div>
+                <div class="metric-val" id="totalInterestDisplay">
+                  $4,328,880
+                </div>
+              </div>
+              <div class="metric-item">
+                <div class="metric-label">本利和總額</div>
+                <div class="metric-val" id="totalPayableDisplay">
+                  $16,328,880
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 前 12 期攤還試算預覽 -->
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>期數</th>
+                <th>每月應繳</th>
+                <th>攤還本金</th>
+                <th>支付利息</th>
+                <th>剩餘本金</th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+        <p class="note-foot">
+          ※
+          試算公式採銀行常見「本息平均攤還法」計算，實際核貸成數、利率與寬限期條件依各金融機構審核為準。
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      © 2026 房仲宇宙 Real Estate Cosmos・05 號行星 房貸試算
+    </footer>
+
+    <script>
+      (() => {
+        const housePriceInput = document.getElementById("housePriceInput");
+        const ltvRatioInput = document.getElementById("ltvRatioInput");
+        const loanAmountDisplay = document.getElementById("loanAmountDisplay");
+        const loanYuanDisplay = document.getElementById("loanYuanDisplay");
+        const downPaymentDisplay =
+          document.getElementById("downPaymentDisplay");
+        const sendToPart2Btn = document.getElementById("sendToPart2Btn");
+
+        const loanPrincipalInput =
+          document.getElementById("loanPrincipalInput");
+        const interestRateInput = document.getElementById("interestRateInput");
+        const termsInput = document.getElementById("termsInput");
+
+        const monthlyPaymentDisplay = document.getElementById(
+          "monthlyPaymentDisplay",
+        );
+        const totalInterestDisplay = document.getElementById(
+          "totalInterestDisplay",
+        );
+        const totalPayableDisplay = document.getElementById(
+          "totalPayableDisplay",
+        );
+        const scheduleBody = document.getElementById("scheduleBody");
+
+        let currentLoanWan = 1200;
+
+        function formatCurrency(num) {
+          return "$" + Math.round(num).toLocaleString("zh-Hant-TW");
+        }
+
+        function formatWan(num) {
+          const rounded = Math.round(num * 100) / 100;
+          return (
+            rounded.toLocaleString("zh-Hant-TW", { maximumFractionDigits: 2 }) +
+            " 萬元"
+          );
+        }
+
+        // 第一部分計算：房屋金額 × 貸款成數 → 貸款金額
+        function calcPart1() {
+          const priceWan = Math.max(0, Number(housePriceInput.value) || 0);
+          const ltv = Math.max(
+            0,
+            Math.min(100, Number(ltvRatioInput.value) || 0),
+          );
+
+          const loanWan = priceWan * (ltv / 100);
+          const downWan = Math.max(0, priceWan - loanWan);
+          currentLoanWan = loanWan;
+
+          loanAmountDisplay.textContent = formatWan(loanWan);
+          loanYuanDisplay.textContent = formatCurrency(loanWan * 10000);
+          downPaymentDisplay.textContent = formatWan(downWan);
+        }
+
+        // 第二部分計算：貸款金額 × 利率 × 期數 → 每月應繳金額
+        function calcPart2() {
+          const principalWan = Math.max(
+            0,
+            Number(loanPrincipalInput.value) || 0,
+          );
+          const annualRate = Math.max(0, Number(interestRateInput.value) || 0);
+          const months = Math.max(
+            1,
+            Math.min(720, Math.round(Number(termsInput.value) || 1)),
+          );
+
+          const principal = principalWan * 10000;
+          const monthlyRate = annualRate / 100 / 12;
+
+          let monthlyPayment = 0;
+          if (principal > 0) {
+            if (monthlyRate === 0) {
+              monthlyPayment = principal / months;
+            } else {
+              const factor = Math.pow(1 + monthlyRate, months);
+              monthlyPayment =
+                (principal * (monthlyRate * factor)) / (factor - 1);
+            }
+          }
+
+          const totalPayable = monthlyPayment * months;
+          const totalInterest = Math.max(0, totalPayable - principal);
+
+          monthlyPaymentDisplay.textContent = `${formatCurrency(monthlyPayment)} 元 / 月`;
+          totalInterestDisplay.textContent = formatCurrency(totalInterest);
+          totalPayableDisplay.textContent = formatCurrency(totalPayable);
+
+          renderSchedulePreview(principal, monthlyRate, monthlyPayment, months);
+        }
+
+        // 產生前 12 期本息攤還明細
+        function renderSchedulePreview(
+          principal,
+          monthlyRate,
+          monthlyPayment,
+          months,
+        ) {
+          scheduleBody.innerHTML = "";
+          let balance = principal;
+          const rowsToShow = Math.min(12, months);
+
+          for (let m = 1; m <= rowsToShow; m++) {
+            const interest = balance * monthlyRate;
+            let principalPaid = monthlyPayment - interest;
+            if (principalPaid > balance) principalPaid = balance;
+            balance = Math.max(0, balance - principalPaid);
+
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+            <td>第 ${m} 期</td>
+            <td>${formatCurrency(monthlyPayment)}</td>
+            <td>${formatCurrency(principalPaid)}</td>
+            <td>${formatCurrency(interest)}</td>
+            <td>${formatCurrency(balance)}</td>
+          `;
+            scheduleBody.appendChild(tr);
+          }
+        }
+
+        // 快捷按鈕事件
+        document.querySelectorAll("[data-price]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            housePriceInput.value = btn.dataset.price;
+            calcPart1();
+          });
+        });
+
+        document.querySelectorAll("[data-ltv]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            ltvRatioInput.value = btn.dataset.ltv;
+            calcPart1();
+          });
+        });
+
+        sendToPart2Btn.addEventListener("click", () => {
+          loanPrincipalInput.value = Math.round(currentLoanWan * 100) / 100;
+          calcPart2();
+          document
+            .getElementById("part2Section")
+            .scrollIntoView({ behavior: "smooth" });
+        });
+
+        document.querySelectorAll("[data-rate]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            interestRateInput.value = btn.dataset.rate;
+            calcPart2();
+          });
+        });
+
+        document.querySelectorAll("[data-terms]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            termsInput.value = btn.dataset.terms;
+            calcPart2();
+          });
+        });
+
+        [housePriceInput, ltvRatioInput].forEach((el) => {
+          el.addEventListener("input", calcPart1);
+        });
+
+        [loanPrincipalInput, interestRateInput, termsInput].forEach((el) => {
+          el.addEventListener("input", calcPart2);
+        });
+
+        // 初始化
+        calcPart1();
+        calcPart2();
+      })();
+    </script>
+  </body>
+</html>
