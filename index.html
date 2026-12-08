@@ -1118,12 +1118,13 @@
       });
 
       window.addEventListener("pointerup", (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        if (!pointerMoved) {
-          pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
-          pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
-          raycaster.setFromCamera(pointerNDC, camera);
+       if (raycaster.intersectObject(flyerSprite, false).length > 0) {
+            spinBoost = Math.PI * 2;
+            waveTimer = 1.8; // 點擊後維持揮手打招呼的秒數（可自行調整）
+            applyPose("wave");
+            cosmicAudio.playPlanetClick();
+            return;
+          }
 
           if (raycaster.intersectObject(flyerSprite, false).length > 0) {
             spinBoost = Math.PI * 2;
@@ -1244,17 +1245,12 @@
 
         flyerGroup.position.set(nextX, nextY, nextZ);
 
-        // 每隔約 7 秒自動揮手打招呼一次
-        const waveCycle = Math.floor(elapsed / 7);
-        if (waveCycle !== lastWaveCycle && elapsed > 2) {
-          lastWaveCycle = waveCycle;
-          waveTimer = 1.5;
-        }
+
         if (waveTimer > 0) waveTimer -= dt;
 
         // 決定目前姿勢：揮手優先 > 橫向衝刺 > 巡航比讚
         const desiredPose =
-          waveTimer > 0 ? "wave" : Math.abs(vx) > 0.042 ? "dash" : "cruise";
+          waveTimer > 0 ? "wave" : Math.abs(vx) > 0.035 ? "dash" : "cruise";
         if (desiredPose !== currentPose) {
           applyPose(desiredPose);
         }
