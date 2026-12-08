@@ -856,7 +856,17 @@
         0.1,
         200,
       );
-      const DEFAULT_CAM_POS = new THREE.Vector3(0, 1.5, 20.5);
+
+      function getResponsiveCamPos() {
+        const aspect = window.innerWidth / window.innerHeight;
+        // 寬螢幕維持原本 20.5；窄螢幕（如手機）自動拉遠相機避免左右星球被切掉
+        const z =
+          aspect < 1 ? Math.min(38, 20.5 / Math.max(0.55, aspect)) : 20.5;
+        const y = aspect < 1 ? 2.2 : 1.5;
+        return new THREE.Vector3(0, y, z);
+      }
+
+      let DEFAULT_CAM_POS = getResponsiveCamPos();
       camera.position.copy(DEFAULT_CAM_POS);
 
       const renderer = new THREE.WebGLRenderer({
