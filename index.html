@@ -451,7 +451,7 @@
     <div id="labelsOverlay"></div>
 
     <div class="hint-bar">
-      🪐 拖曳旋轉 3D 宇宙・滾輪縮放・點擊星球開啟導覽・點擊飛翔公仔翻滾
+      🪐 拖曳旋轉 3D 宇宙・滾輪縮放・點擊星球開啟導覽・點擊飛翔公仔揮手翻滾
     </div>
 
     <div
@@ -499,7 +499,12 @@
     <script type="module">
       import * as THREE from "three";
 
-      const FLYER_IMAGE_URL = "./avatar.png";
+      // 若去背後存成 .png，請將下方副檔名改為 .png
+      const AVATAR_URLS = {
+        cruise: "./avatar1.png", // 雙比讚巡航
+        dash: "./avatar2.png", // 超人衝刺
+        wave: "./avatar3.png", // 揮手打招呼
+      };
 
       const PLANETS = [
         {
@@ -509,6 +514,7 @@
           subtitle: "溫暖基地・品牌故事與服務理念",
           radius: 3.0,
           pos: [-5.6, 0.5, 1.5],
+          tiltZ: 12,
           color: 0xf59e0b,
           emissive: 0x7c2d12,
           ringColor: 0xfde047,
@@ -525,6 +531,7 @@
           subtitle: "精選星系好宅・即時房源探索",
           radius: 2.3,
           pos: [1.5, 2.7, -1.8],
+          tiltZ: -15,
           color: 0x38bdf8,
           emissive: 0x1e3a8a,
           ringColor: 0x7dd3fc,
@@ -540,7 +547,8 @@
           name: "格局圖",
           subtitle: "空間透視・動線規劃與坪效解析",
           radius: 1.8,
-          pos: [6.5, -1.1, 0.6],
+          pos: [5.9, -1.1, 0.6],
+          tiltZ: 18,
           color: 0x10b981,
           emissive: 0x064e3b,
           ringColor: 0x6ee7b7,
@@ -557,6 +565,7 @@
           subtitle: "趣味互動・高樓接物挑戰",
           radius: 1.38,
           pos: [-1.1, -2.2, 2.4],
+          tiltZ: -10,
           color: 0xc084fc,
           emissive: 0x4c1d95,
           ringColor: 0xe879f9,
@@ -573,6 +582,7 @@
           subtitle: "額度與月付・本息均攤快速估算",
           radius: 1.58,
           pos: [3.1, -2.0, 1.8],
+          tiltZ: 8,
           color: 0x22d3ee,
           emissive: 0x164e63,
           ringColor: 0xa5f3fc,
@@ -856,7 +866,7 @@
         });
         const ring = new THREE.Mesh(ringGeo, ringMat);
         ring.rotation.x = Math.PI * 0.38;
-        ring.rotation.y = (p.tiltZ * Math.PI) / 180;
+        ring.rotation.y = ((p.tiltZ || 0) * Math.PI) / 180;
         group.add(ring);
 
         cosmosGroup.add(group);
@@ -872,7 +882,7 @@
       });
 
       /* =========================================================
-         動態飛翔人物群組（自動左右轉向 + 推進光環 + 點擊翻滾特技）
+         三張姿勢切換飛翔公仔（比例固定不變形，依狀態切換動作）
          ========================================================= */
       const flyerGroup = new THREE.Group();
       cosmosGroup.add(flyerGroup);
@@ -880,12 +890,11 @@
       const flyerMat = new THREE.SpriteMaterial({
         transparent: true,
         depthTest: true,
-        alphaTest: 0.1,
+        alphaTest: 0.08,
       });
       const flyerSprite = new THREE.Sprite(flyerMat);
-      let baseFlyerWidth = 2.25;
-      let baseFlyerHeight = 2.75;
-      flyerSprite.scale.set(baseFlyerWidth, baseFlyerHeight, 1);
+      const BASE_FLYER_HEIGHT = 2.75;
+      flyerSprite.scale.set(BASE_FLYER_HEIGHT * 0.9, BASE_FLYER_HEIGHT, 1);
       flyerGroup.add(flyerSprite);
 
       // 腳下藍色推進光環
@@ -894,28 +903,52 @@
         color: 0x38bdf8,
         side: THREE.DoubleSide,
         transparent: true,
-        opacity: 0.75,
+        opacity: 0.72,
       });
       const jetRing = new THREE.Mesh(jetRingGeo, jetRingMat);
       jetRing.rotation.x = Math.PI / 2;
       jetRing.position.set(0, -1.35, 0);
       flyerGroup.add(jetRing);
 
-      // 載入去背 avatar.png（加上時間戳避免快取）
+      const textures = { cruise: null, dash: null, wave: null };
+      const aspects = { cruise: 0.9, dash: 0.9, wave: 0.9 };
+      let currentPose = "cruise";
+      let waveTimer = 0;
+
       const textureLoader = new THREE.TextureLoader();
-      textureLoader.load(`${FLYER_IMAGE_URL}?v=${Date.now()}`, (tex) => {
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.wrapS = THREE.RepeatWrapping;
-        const aspect =
-          tex.image && tex.image.height
-            ? tex.image.width / tex.image.height
-            : 0.82;
-        baseFlyerHeight = 2.75;
-        baseFlyerWidth = baseFlyerHeight * aspect;
-        flyerSprite.scale.set(baseFlyerWidth, baseFlyerHeight, 1);
+      const cacheStamp = Date.now();
+
+      function loadPose(key, url) {
+        textureLoader.load(`${url}?v=${cacheStamp}`, (tex) => {
+          tex.colorSpace = THREE.SRGBColorSpace;
+          tex.wrapS = THREE.RepeatWrapping;
+          textures[key] = tex;
+          if (tex.image && tex.image.height) {
+            aspects[key] = tex.image.width / tex.image.height;
+          }
+          if (!flyerMat.map) {
+            applyPose("cruise");
+          }
+        });
+      }
+
+      function applyPose(key) {
+        const tex =
+          textures[key] || textures.cruise || textures.dash || textures.wave;
+        if (!tex) return;
+        currentPose = key;
         flyerMat.map = tex;
+        flyerSprite.scale.set(
+          BASE_FLYER_HEIGHT * (aspects[key] || 0.9),
+          BASE_FLYER_HEIGHT,
+          1,
+        );
         flyerMat.needsUpdate = true;
-      });
+      }
+
+      loadPose("cruise", AVATAR_URLS.cruise);
+      loadPose("dash", AVATAR_URLS.dash);
+      loadPose("wave", AVATAR_URLS.wave);
 
       let isDragging = false;
       let pointerMoved = false;
@@ -930,6 +963,7 @@
       let hoveredPlanet = null;
       let spinBoost = 0;
       let prevFlyX = 0;
+      let lastWaveCycle = -1;
 
       canvas.addEventListener("pointerdown", (e) => {
         isDragging = true;
@@ -983,6 +1017,8 @@
 
           if (raycaster.intersectObject(flyerSprite, false).length > 0) {
             spinBoost = Math.PI * 2;
+            waveTimer = 1.6;
+            applyPose("wave");
             cosmicAudio.playPlanetClick();
             return;
           }
@@ -1078,6 +1114,7 @@
 
       function animate() {
         requestAnimationFrame(animate);
+        const dt = Math.min(clock.getDelta(), 0.05);
         const elapsed = clock.getElapsedTime();
 
         cosmosGroup.rotation.y += (targetRotY - cosmosGroup.rotation.y) * 0.08;
@@ -1086,7 +1123,7 @@
 
         starsPoints.rotation.y = elapsed * 0.015;
 
-        // 8 字形立體飛行軌跡＋自動左右轉向＋呼吸律動＋特技翻滾
+        // 8 字形立體飛行軌跡（比例固定，不做忽高忽低拉扯）
         const flyAngle = elapsed * 0.48;
         const nextX = Math.sin(flyAngle) * 6.2;
         const nextY = 0.7 + Math.sin(flyAngle * 2.0) * 1.95;
@@ -1097,6 +1134,22 @@
 
         flyerGroup.position.set(nextX, nextY, nextZ);
 
+        // 每隔約 7 秒自動揮手打招呼一次
+        const waveCycle = Math.floor(elapsed / 7);
+        if (waveCycle !== lastWaveCycle && elapsed > 2) {
+          lastWaveCycle = waveCycle;
+          waveTimer = 1.5;
+        }
+        if (waveTimer > 0) waveTimer -= dt;
+
+        // 決定目前姿勢：揮手優先 > 橫向衝刺 > 巡航比讚
+        const desiredPose =
+          waveTimer > 0 ? "wave" : Math.abs(vx) > 0.042 ? "dash" : "cruise";
+        if (desiredPose !== currentPose) {
+          applyPose(desiredPose);
+        }
+
+        // 根據左右移動方向翻轉圖片（超人姿勢原本往右衝刺，往左飛時翻轉）
         if (flyerMat.map) {
           if (vx < -0.002) {
             flyerMat.map.repeat.x = -1;
@@ -1112,21 +1165,13 @@
         } else {
           spinBoost = 0;
         }
-        const bankTilt = -vx * 2.8;
+        const bankTilt = -vx * 2.4;
         flyerSprite.material.rotation = bankTilt + spinBoost;
 
-        const stretch = 1 + Math.sin(elapsed * 5.0) * 0.045;
-        flyerSprite.scale.set(
-          baseFlyerWidth / stretch,
-          baseFlyerHeight * stretch,
-          1,
-        );
-
-        const ringPulse = 0.85 + Math.sin(elapsed * 14) * 0.25;
+        const ringPulse = 0.88 + Math.sin(elapsed * 12) * 0.18;
         jetRing.scale.set(ringPulse, ringPulse, 1);
-        jetRingMat.opacity = 0.45 + Math.sin(elapsed * 14) * 0.3;
+        jetRingMat.opacity = 0.45 + Math.sin(elapsed * 12) * 0.25;
 
-        // 星球自轉、上下漂浮與標籤投影
         planetEntries.forEach((entry, idx) => {
           const isHover = hoveredPlanet === entry.data.id;
           entry.sphere.rotation.y = elapsed * 0.35 + idx;
