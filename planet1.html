@@ -52,7 +52,6 @@
         position: relative;
       }
 
-      /* 背景星雲光暈（純圓形漸層，無方框） */
       .cosmic-bg {
         position: fixed;
         inset: 0;
@@ -224,7 +223,7 @@
       }
 
       /* =========================================================
-       4. 服務人員主視覺區（照片、基本資訊、核心理念）
+       4. 服務人員主視覺區
        ========================================================= */
       .hero-grid {
         display: grid;
@@ -296,7 +295,6 @@
         margin-bottom: 14px;
       }
 
-      /* 電話與 LINE ID 互動複製按鈕 */
       .contact-chips {
         display: flex;
         flex-wrap: wrap;
@@ -354,7 +352,7 @@
       }
 
       /* =========================================================
-       5. 網頁連結區（可自由增減）
+       5. 網頁連結區
        ========================================================= */
       .links-grid {
         display: grid;
@@ -779,7 +777,6 @@
         border-top: 1px solid rgba(255, 255, 255, 0.12);
       }
 
-      /* 輕量提示吐司 */
       .toast {
         position: fixed;
         bottom: 24px;
@@ -804,9 +801,6 @@
         transform: translateX(-50%) translateY(0);
       }
 
-      /* =========================================================
-       10. 手機版響應式設計
-       ========================================================= */
       @media (max-width: 768px) {
         .hero-grid {
           grid-template-columns: 1fr;
@@ -839,7 +833,6 @@
     </style>
   </head>
   <body>
-    <!-- 背景宇宙暖金光暈 -->
     <div class="cosmic-bg" aria-hidden="true">
       <div class="bg-glow glow-1"></div>
       <div class="bg-glow glow-2"></div>
@@ -924,7 +917,7 @@
         <div class="stories-grid" id="displayStoriesGrid"></div>
       </section>
 
-      <!-- 區塊 4：線上預約表單 -->
+      <!-- 區塊 4：線上預約表單（直接寫入 Supabase 資料庫） -->
       <section
         class="glass-section"
         id="bookingSection"
@@ -932,9 +925,7 @@
       >
         <div class="section-header">
           <h2 class="section-title">📩 線上預約與專業諮詢</h2>
-          <span class="section-sub"
-            >填寫後直接送出，同步寫入資料庫與寄送通知</span
-          >
+          <span class="section-sub">填寫後直接送出，即時寫入專員資料庫</span>
         </div>
 
         <form id="bookingForm" novalidate="">
@@ -1051,7 +1042,7 @@
 
           <div class="submit-row">
             <span class="section-sub"
-              >※ 預約資料將寫入資料庫並寄送通知給專員</span
+              >※ 預約資料將直接寫入雲端資料庫，專員收到後將盡快與您聯繫</span
             >
             <button class="btn-gold" id="submitBtn" type="submit">
               送出預約 →
@@ -1096,10 +1087,8 @@
         </div>
 
         <div class="admin-tip">
-          💡 修改完成後，可按「<strong>套用預覽</strong>」或「<strong
-            >💾 下載永久保存版</strong
-          >」產生新的 <code>planet1.html</code>，也可直接在 Supabase Table
-          Editor 管理資料。
+          💡 可在此查看雲端資料庫最新預約名單，或修改頁面預覽與下載永久保存版
+          <code>planet1.html</code>。
         </div>
 
         <div class="form-grid">
@@ -1150,6 +1139,18 @@
           <div class="admin-sublist" id="editStoriesList"></div>
         </div>
 
+        <div>
+          <div class="records-header">
+            <span class="form-label">📋 資料庫預約名單（最新 30 筆）</span>
+            <button type="button" class="btn-ghost" id="refreshBookingsBtn">
+              🔄 重新整理名單
+            </button>
+          </div>
+          <div class="admin-sublist" id="adminBookingsList">
+            <div class="section-sub">開啟管理員面板後將自動載入...</div>
+          </div>
+        </div>
+
         <div class="admin-actions">
           <button type="button" class="btn-ghost" id="applyPreviewBtn">
             套用預覽
@@ -1161,7 +1162,6 @@
       </div>
     </div>
 
-    <!-- 輕量提示訊息 -->
     <div class="toast" id="toast">🔓 已開啟管理員編輯模式</div>
 
     <!-- =========================================================
@@ -1169,7 +1169,6 @@
        ========================================================= -->
     <script id="site-data-json" type="application/json">
       {
-        "targetEmail": "flash5000x@gmail.com",
         "photo": "1000005037.jpg",
         "agentName": "黃哲｜專業不動產顧問",
         "phone": "0976566060",
@@ -1209,108 +1208,109 @@
     </script>
 
     <script>
-      /* =========================================================
-       0. Supabase 資料庫設定
-       ========================================================= */
-      const SUPABASE_URL = "https://emrlkrsmlsimoybgkyvh.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_FwqsPnUOmhXvI5LPpd7uxQ__Ean7g4N";
+            /* =========================================================
+             0. Supabase 資料庫設定（請確認填入 eyJ 開頭的 anon public 金鑰）
+             ========================================================= */
+            const SUPABASE_URL = "https://emrlkrsmlsimoybgkyvh.supabase.co";
+            const SUPABASE_KEY = "sb_publishable_FwqsPnUOmhXvI5LPpd7uxQ__Ean7g4N";
 
-      const sbHeaders = {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-        "Content-Type": "application/json",
-      };
+            const sbHeaders = {
+              apikey: SUPABASE_KEY,
+              Authorization: `Bearer ${SUPABASE_KEY}`,
+              "Content-Type": "application/json",
+            };
 
-      /* =========================================================
-       1. 讀取與渲染頁面資料
-       ========================================================= */
-      const dataScriptEl = document.getElementById("site-data-json");
-      let siteData = JSON.parse(dataScriptEl.textContent.trim());
+            /* =========================================================
+             1. 讀取與渲染頁面資料
+             ========================================================= */
+            const dataScriptEl = document.getElementById("site-data-json");
+            let siteData = JSON.parse(dataScriptEl.textContent.trim());
 
-      const BOOKING_STORAGE_KEY = "planet1_booking_records_v1";
+            const BOOKING_STORAGE_KEY = "planet1_booking_records_v1";
 
-      function showToast(msg) {
-        const toast = document.getElementById("toast");
-        toast.textContent = msg;
-        toast.classList.add("show");
-        clearTimeout(window.__toastTimer);
-        window.__toastTimer = setTimeout(() => {
-          toast.classList.remove("show");
-        }, 2600);
-      }
+            function showToast(msg) {
+              const toast = document.getElementById("toast");
+              toast.textContent = msg;
+              toast.classList.add("show");
+              clearTimeout(window.__toastTimer);
+              window.__toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+              }, 2600);
+            }
 
-      function getFallbackAvatarSvg() {
-        return `
-        <svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
-          <rect width="160" height="160" fill="#1e293b"/>
-          <circle cx="80" cy="60" r="30" fill="#fde68a"/>
-          <path d="M28 150 C32 112, 128 112, 132 150 Z" fill="#f59e0b"/>
-        </svg>
-      `;
-      }
+            function getFallbackAvatarSvg() {
+              return `
+              <svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+                <rect width="160" height="160" fill="#1e293b"/>
+                <circle cx="80" cy="60" r="30" fill="#fde68a"/>
+                <path d="M28 150 C32 112, 128 112, 132 150 Z" fill="#f59e0b"/>
+              </svg>
+            `;
+            }
 
-      function renderSite() {
-        const photoContainer = document.getElementById("photoContainer");
-        photoContainer.innerHTML = "";
-        if (siteData.photo && siteData.photo.trim() !== "") {
-          const img = document.createElement("img");
-          img.src = siteData.photo.trim();
-          img.alt = siteData.agentName || "服務人員照片";
-          img.onerror = () => {
-            photoContainer.innerHTML = getFallbackAvatarSvg();
-          };
-          photoContainer.appendChild(img);
-        } else {
-          photoContainer.innerHTML = getFallbackAvatarSvg();
-        }
+            function renderSite() {
+              const photoContainer = document.getElementById("photoContainer");
+              photoContainer.innerHTML = "";
+              if (siteData.photo && siteData.photo.trim() !== "") {
+                const img = document.createElement("img");
+                img.src = siteData.photo.trim();
+                img.alt = siteData.agentName || "服務人員照片";
+                img.onerror = () => {
+                  photoContainer.innerHTML = getFallbackAvatarSvg();
+                };
+                photoContainer.appendChild(img);
+              } else {
+                photoContainer.innerHTML = getFallbackAvatarSvg();
+              }
 
-        document.getElementById("displayAgentName").textContent =
-          siteData.agentName || "尚未填寫服務人員";
-        document.getElementById("displayPhone").textContent =
-          siteData.phone || "尚未填寫";
-        document.getElementById("displayLineId").textContent =
-          siteData.lineId || "尚未填寫";
-        document.getElementById("displayPhilosophy").textContent =
-          siteData.philosophy || "";
+              document.getElementById("displayAgentName").textContent =
+                siteData.agentName || "尚未填寫服務人員";
+              document.getElementById("displayPhone").textContent =
+                siteData.phone || "尚未填寫";
+              document.getElementById("displayLineId").textContent =
+                siteData.lineId || "尚未填寫";
+              document.getElementById("displayPhilosophy").textContent =
+                siteData.philosophy || "";
 
-        const linksGrid = document.getElementById("displayLinksGrid");
-        linksGrid.innerHTML = "";
-        (siteData.links || []).forEach((item) => {
-          if (!item.title && !item.url) return;
-          const a = document.createElement("a");
-          a.className = "ext-link-card";
-          a.href = item.url || "#";
-          if (/^https?:\/\//i.test(item.url || "")) {
-            a.target = "_blank";
-            a.rel = "noopener noreferrer";
-          }
-          a.innerHTML = `<span>${escapeHtml(item.title || item.url)}</span><span class="ext-arrow">↗</span>`;
-          linksGrid.appendChild(a);
-        });
+              const linksGrid = document.getElementById("displayLinksGrid");
+              linksGrid.innerHTML = "";
+              (siteData.links || []).forEach((item) => {
+                if (!item.title && !item.url) return;
+                const a = document.createElement("a");
+                a.className = "ext-link-card";
+                a.href = item.url || "#";
+                if (/^https?:\/\//i.test(item.url || "")) {
+                  a.target = "_blank";
+                  a.rel = "noopener noreferrer";
+                }
+                a.innerHTML = `<span>${escapeHtml(item.title || item.url)}</span><span class="ext-arrow">↗</span>`;
+                linksGrid.appendChild(a);
+              });
 
-        const storiesGrid = document.getElementById("displayStoriesGrid");
-        storiesGrid.innerHTML = "";
-        (siteData.stories || []).forEach((story) => {
-          const card = document.createElement("article");
-          card.className = "story-card";
-          card.innerHTML = `
-          <span class="story-tag">${escapeHtml(story.tag || "成交故事")}</span>
-          <h3 class="story-title">${escapeHtml(story.title || "")}</h3>
-          <p class="story-content">${escapeHtml(story.content || "")}</p>
-        `;
-          storiesGrid.appendChild(card);
-        });
-      }
+              const storiesGrid = document.getElementById("displayStoriesGrid");
+              storiesGrid.innerHTML = "";
+              (siteData.stories || []).forEach((story) => {
+                const card = document.createElement("article");
+                card.className = "story-card";
+                card.innerHTML = `
+                <span class="story-tag">${escapeHtml(story.tag || "成交故事")}</span>
+                <h3 class="story-title">${escapeHtml(story.title || "")}</h3>
+                <p class="story-content">${escapeHtml(story.content || "")}</p>
+              `;
+                storiesGrid.appendChild(card);
+              });
+            }
 
-      function escapeHtml(str) {
-        return String(str)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
+            function escapeHtml(str) {
+              return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+            }
 
-      async function loadFromSupabase() {
+            async function loadFromSupabase() {
+        if (!SUPABASE_KEY) return;
         try {
           const [profileRes, linksRes, storiesRes] = await Promise.all([
             fetch(`${SUPABASE_URL}/rest/v1/planet1_profile?select=*&limit=1`, {
@@ -1359,6 +1359,7 @@
       }
 
       async function saveBookingToSupabase(payload) {
+        if (!SUPABASE_KEY) return false;
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/planet1_bookings`, {
             method: "POST",
@@ -1374,388 +1375,450 @@
           return false;
         }
       }
+                }
 
-      /* =========================================================
-       2. 電話與 LINE ID 一鍵複製
-       ========================================================= */
-      async function copyText(text, label) {
-        if (!text || text === "尚未填寫") return;
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(`✅ 已複製${label}：${text}`);
-        } catch {
-          const temp = document.createElement("textarea");
-          temp.value = text;
-          document.body.appendChild(temp);
-          temp.select();
-          document.execCommand("copy");
-          temp.remove();
-          showToast(`✅ 已複製${label}：${text}`);
-        }
-      }
+                if (linksRes.ok) {
+                  const links = await linksRes.json();
+                  if (Array.isArray(links) && links.length > 0) {
+                    siteData.links = links;
+                  }
+                }
 
-      document.getElementById("copyPhoneBtn").addEventListener("click", () => {
-        copyText(siteData.phone, "電話");
-      });
+                if (storiesRes.ok) {
+                  const stories = await storiesRes.json();
+                  if (Array.isArray(stories) && stories.length > 0) {
+                    siteData.stories = stories;
+                  }
+                }
 
-      document.getElementById("copyLineBtn").addEventListener("click", () => {
-        copyText(siteData.lineId, "LINE ID");
-      });
+                renderSite();
+              } catch (err) {
+                console.warn("Supabase 讀取失敗，改用備援資料：", err);
+              }
+            }
 
-      /* =========================================================
-       3. 預約表單驗證、寫入 Supabase、背景寄信與本機紀錄保存
-       ========================================================= */
-      const bookingForm = document.getElementById("bookingForm");
-      const formStatus = document.getElementById("formStatus");
-      const submitBtn = document.getElementById("submitBtn");
+            async function saveBookingToSupabase(payload) {
+              if (!SUPABASE_KEY || !SUPABASE_KEY.startsWith("eyJ")) return false;
+              try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/planet1_bookings`, {
+                  method: "POST",
+                  headers: {
+                    ...sbHeaders,
+                    Prefer: "return=minimal",
+                  },
+                  body: JSON.stringify(payload),
+                });
+                return res.ok;
+              } catch (err) {
+                console.warn("寫入 Supabase 預約失敗：", err);
+                return false;
+              }
+            }
 
-      function loadBookingRecords() {
-        try {
-          return JSON.parse(localStorage.getItem(BOOKING_STORAGE_KEY) || "[]");
-        } catch {
-          return [];
-        }
-      }
+            async function loadAdminBookings() {
+              const listEl = document.getElementById("adminBookingsList");
+              if (!listEl) return;
+              listEl.innerHTML = `<div class="section-sub">⏳ 正在從資料庫載入預約名單...</div>`;
 
-      function saveBookingRecords(records) {
-        localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(records));
-      }
+              try {
+                const res = await fetch(
+                  `${SUPABASE_URL}/rest/v1/planet1_bookings?select=*&order=created_at.desc&limit=30`,
+                  { headers: sbHeaders },
+                );
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const rows = await res.json();
 
-      function renderBookingRecords() {
-        const records = loadBookingRecords();
-        const wrap = document.getElementById("recordsWrap");
-        const list = document.getElementById("recordsList");
-        if (!records.length) {
-          wrap.style.display = "none";
-          return;
-        }
-        wrap.style.display = "block";
-        list.innerHTML = "";
-        records.forEach((rec, idx) => {
-          const div = document.createElement("div");
-          div.className = "record-item";
-          div.innerHTML = `
-          <div class="record-main">
-            <strong>${escapeHtml(rec.name)}</strong>（${escapeHtml(rec.service)}）・${escapeHtml(rec.createdAt)}<br/>
-            聯絡方式：${escapeHtml(rec.contact)} ｜ 方便時間：${escapeHtml(rec.time || "未指定")}
-            ${rec.property ? `<br/>物件內容：${escapeHtml(rec.property)}` : ""}
-            ${rec.other ? `<br/>其他：${escapeHtml(rec.other)}` : ""}
-          </div>
-          <button type="button" class="record-del" data-del-idx="${idx}">刪除</button>
-        `;
-          list.appendChild(div);
-        });
+                if (!rows.length) {
+                  listEl.innerHTML = `<div class="section-sub">目前資料庫尚無任何預約紀錄。</div>`;
+                  return;
+                }
 
-        list.querySelectorAll("[data-del-idx]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            const i = Number(btn.getAttribute("data-del-idx"));
-            const updated = loadBookingRecords();
-            updated.splice(i, 1);
-            saveBookingRecords(updated);
+                listEl.innerHTML = "";
+                rows.forEach((row) => {
+                  const timeStr = row.created_at
+                    ? new Date(row.created_at).toLocaleString("zh-TW", {
+                        hour12: false,
+                      })
+                    : "";
+                  const contact = [
+                    row.phone ? `電話：${row.phone}` : "",
+                    row.line_id ? `LINE：${row.line_id}` : "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ｜ ");
+
+                  const card = document.createElement("div");
+                  card.className = "record-item";
+                  card.innerHTML = `
+                    <div class="record-main">
+                      <strong>${escapeHtml(row.name || "未填寫")}</strong>（${escapeHtml(row.service_type || "諮詢")}）・${escapeHtml(timeStr)}<br/>
+                      ${escapeHtml(contact || "無聯絡方式")} ｜ 方便時間：${escapeHtml(row.preferred_time || "未指定")}
+                      ${row.property_note ? `<br/>物件內容：${escapeHtml(row.property_note)}` : ""}
+                      ${row.other_note ? `<br/>其他備註：${escapeHtml(row.other_note)}` : ""}
+                    </div>
+                  `;
+                  listEl.appendChild(card);
+                });
+              } catch (err) {
+                listEl.innerHTML = `<div class="form-status error">⚠️ 載入失敗（請確認已填入 eyJ 開頭金鑰，且在 Supabase 執行過 allow_read_bookings 權限 SQL）。</div>`;
+              }
+            }
+
+            /* =========================================================
+             2. 電話與 LINE ID 一鍵複製
+             ========================================================= */
+            async function copyText(text, label) {
+              if (!text || text === "尚未填寫") return;
+              try {
+                await navigator.clipboard.writeText(text);
+                showToast(`✅ 已複製${label}：${text}`);
+              } catch {
+                const temp = document.createElement("textarea");
+                temp.value = text;
+                document.body.appendChild(temp);
+                temp.select();
+                document.execCommand("copy");
+                temp.remove();
+                showToast(`✅ 已複製${label}：${text}`);
+              }
+            }
+
+            document.getElementById("copyPhoneBtn").addEventListener("click", () => {
+              copyText(siteData.phone, "電話");
+            });
+
+            document.getElementById("copyLineBtn").addEventListener("click", () => {
+              copyText(siteData.lineId, "LINE ID");
+            });
+
+            /* =========================================================
+             3. 預約表單驗證、純寫入 Supabase 與本機紀錄保存
+             ========================================================= */
+            const bookingForm = document.getElementById("bookingForm");
+            const formStatus = document.getElementById("formStatus");
+            const submitBtn = document.getElementById("submitBtn");
+
+            function loadBookingRecords() {
+              try {
+                return JSON.parse(localStorage.getItem(BOOKING_STORAGE_KEY) || "[]");
+              } catch {
+                return [];
+              }
+            }
+
+            function saveBookingRecords(records) {
+              localStorage.setItem(BOOKING_STORAGE_KEY, JSON.stringify(records));
+            }
+
+            function renderBookingRecords() {
+              const records = loadBookingRecords();
+              const wrap = document.getElementById("recordsWrap");
+              const list = document.getElementById("recordsList");
+              if (!records.length) {
+                wrap.style.display = "none";
+                return;
+              }
+              wrap.style.display = "block";
+              list.innerHTML = "";
+              records.forEach((rec, idx) => {
+                const div = document.createElement("div");
+                div.className = "record-item";
+                div.innerHTML = `
+                <div class="record-main">
+                  <strong>${escapeHtml(rec.name)}</strong>（${escapeHtml(rec.service)}）・${escapeHtml(rec.createdAt)}<br/>
+                  聯絡方式：${escapeHtml(rec.contact)} ｜ 方便時間：${escapeHtml(rec.time || "未指定")}
+                  ${rec.property ? `<br/>物件內容：${escapeHtml(rec.property)}` : ""}
+                  ${rec.other ? `<br/>其他：${escapeHtml(rec.other)}` : ""}
+                </div>
+                <button type="button" class="record-del" data-del-idx="${idx}">刪除</button>
+              `;
+                list.appendChild(div);
+              });
+
+              list.querySelectorAll("[data-del-idx]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  const i = Number(btn.getAttribute("data-del-idx"));
+                  const updated = loadBookingRecords();
+                  updated.splice(i, 1);
+                  saveBookingRecords(updated);
+                  renderBookingRecords();
+                });
+              });
+            }
+
+            document
+              .getElementById("clearRecordsBtn")
+              .addEventListener("click", () => {
+                if (confirm("確定要清空此裝置上的所有預約紀錄嗎？")) {
+                  saveBookingRecords([]);
+                  renderBookingRecords();
+                  showToast("已清空預約紀錄");
+                }
+              });
+
+            bookingForm.addEventListener("submit", async (e) => {
+              e.preventDefault();
+              formStatus.className = "form-status";
+              formStatus.textContent = "";
+
+              const name = document.getElementById("inputName").value.trim();
+              const phone = document.getElementById("inputPhone").value.trim();
+              const line = document.getElementById("inputLine").value.trim();
+              const time = document.getElementById("inputTime").value.trim();
+              const service =
+                document.querySelector('input[name="serviceType"]:checked')?.value ||
+                "專業諮詢";
+              const property = document.getElementById("inputProperty").value.trim();
+              const other = document.getElementById("inputOther").value.trim();
+
+              if (!name) {
+                formStatus.className = "form-status error";
+                formStatus.textContent = "⚠️ 請填寫您的「稱呼」。";
+                document.getElementById("inputName").focus();
+                return;
+              }
+              if (!phone && !line) {
+                formStatus.className = "form-status error";
+                formStatus.textContent =
+                  "⚠️ 「電話」與「LINE ID」請至少擇一填寫，方便與您聯繫。";
+                document.getElementById("inputPhone").focus();
+                return;
+              }
+
+              const contactStr = [
+                phone ? `電話 ${phone}` : "",
+                line ? `LINE ${line}` : "",
+              ]
+                .filter(Boolean)
+                .join(" / ");
+              const nowStr = new Date().toLocaleString("zh-TW", { hour12: false });
+
+              submitBtn.disabled = true;
+              submitBtn.textContent = "傳送中...";
+
+              const records = loadBookingRecords();
+              records.unshift({
+                name,
+                contact: contactStr,
+                time,
+                service,
+                property,
+                other,
+                createdAt: nowStr,
+              });
+              saveBookingRecords(records.slice(0, 15));
+              renderBookingRecords();
+
+              const dbSaved = await saveBookingToSupabase({
+                name,
+                phone: phone || null,
+                line_id: line || null,
+                preferred_time: time || null,
+                service_type: service,
+                property_note: property || null,
+                other_note: other || null,
+              });
+
+              if (dbSaved) {
+                formStatus.className = "form-status success";
+                formStatus.textContent =
+                  "✅ 預約已成功寫入資料庫！專員看到後將盡快與您聯繫。";
+                showToast("✅ 預約已成功送出！");
+                bookingForm.reset();
+              } else {
+                formStatus.className = "form-status error";
+                formStatus.textContent =
+                  "⚠️ 預約已暫存於本機紀錄，但寫入 Supabase 失敗；請檢查金鑰、資料表名稱或權限設定。";
+                showToast("已存於本機紀錄（資料庫寫入失敗）");
+              }
+
+              submitBtn.disabled = false;
+              submitBtn.textContent = "送出預約 →";
+            });
+
+            /* =========================================================
+             4. 隱藏版管理員編輯模式（頁尾連點 5 下開啟）與下載永久版
+             ========================================================= */
+            const adminModal = document.getElementById("adminModal");
+            let secretClicks = 0;
+            let secretTimer = null;
+
+            document
+              .getElementById("secretAdminTrigger")
+              .addEventListener("click", () => {
+                secretClicks++;
+                clearTimeout(secretTimer);
+                secretTimer = setTimeout(() => {
+                  secretClicks = 0;
+                }, 1600);
+                if (secretClicks >= 5) {
+                  secretClicks = 0;
+                  openAdminModal();
+                }
+              });
+
+            function openAdminModal() {
+              document.getElementById("editPhoto").value = siteData.photo || "";
+              document.getElementById("editAgentName").value =
+                siteData.agentName || "";
+              document.getElementById("editPhone").value = siteData.phone || "";
+              document.getElementById("editLineId").value = siteData.lineId || "";
+              document.getElementById("editPhilosophy").value =
+                siteData.philosophy || "";
+              renderEditLinks();
+              renderEditStories();
+              adminModal.classList.add("open");
+              showToast("🔓 已開啟管理員編輯模式");
+              loadAdminBookings();
+            }
+
+            document
+              .getElementById("refreshBookingsBtn")
+              ?.addEventListener("click", loadAdminBookings);
+
+            function renderEditLinks() {
+              const container = document.getElementById("editLinksList");
+              container.innerHTML = "";
+              (siteData.links || []).forEach((link, idx) => {
+                const row = document.createElement("div");
+                row.className = "admin-row";
+                row.innerHTML = `
+                <input class="form-input" type="text" data-link-title="${idx}" value="${escapeHtml(link.title || "")}" placeholder="連結名稱（例：我的粉專）" />
+                <input class="form-input" type="text" data-link-url="${idx}" value="${escapeHtml(link.url || "")}" placeholder="網址（例：https://...）" />
+                <button type="button" class="btn-danger" data-del-link="${idx}">刪除</button>
+              `;
+                container.appendChild(row);
+              });
+
+              container.querySelectorAll("[data-del-link]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  collectEditorToData();
+                  siteData.links.splice(Number(btn.getAttribute("data-del-link")), 1);
+                  renderEditLinks();
+                });
+              });
+            }
+
+            function renderEditStories() {
+              const container = document.getElementById("editStoriesList");
+              container.innerHTML = "";
+              (siteData.stories || []).forEach((story, idx) => {
+                const row = document.createElement("div");
+                row.className = "admin-story-row";
+                row.innerHTML = `
+                <div class="admin-story-top">
+                  <input class="form-input" type="text" data-story-tag="${idx}" value="${escapeHtml(story.tag || "")}" placeholder="標籤" />
+                  <input class="form-input" type="text" data-story-title="${idx}" value="${escapeHtml(story.title || "")}" placeholder="故事標題" />
+                  <button type="button" class="btn-danger" data-del-story="${idx}">刪除</button>
+                </div>
+                <textarea class="form-textarea" data-story-content="${idx}" placeholder="成交故事內容">${escapeHtml(story.content || "")}</textarea>
+              `;
+                container.appendChild(row);
+              });
+
+              container.querySelectorAll("[data-del-story]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                  collectEditorToData();
+                  siteData.stories.splice(
+                    Number(btn.getAttribute("data-del-story")),
+                    1,
+                  );
+                  renderEditStories();
+                });
+              });
+            }
+
+            function collectEditorToData() {
+              siteData.photo = document.getElementById("editPhoto").value.trim();
+              siteData.agentName = document
+                .getElementById("editAgentName")
+                .value.trim();
+              siteData.phone = document.getElementById("editPhone").value.trim();
+              siteData.lineId = document.getElementById("editLineId").value.trim();
+              siteData.philosophy = document
+                .getElementById("editPhilosophy")
+                .value.trim();
+
+              const linkTitles = document.querySelectorAll("[data-link-title]");
+              const linkUrls = document.querySelectorAll("[data-link-url]");
+              siteData.links = [];
+              linkTitles.forEach((el, i) => {
+                const title = el.value.trim();
+                const url = linkUrls[i]?.value.trim() || "";
+                if (title || url) siteData.links.push({ title, url });
+              });
+
+              const storyTags = document.querySelectorAll("[data-story-tag]");
+              const storyTitles = document.querySelectorAll("[data-story-title]");
+              const storyContents = document.querySelectorAll("[data-story-content]");
+              siteData.stories = [];
+              storyTitles.forEach((el, i) => {
+                const tag = storyTags[i]?.value.trim() || "成交故事";
+                const title = el.value.trim();
+                const content = storyContents[i]?.value.trim() || "";
+                if (title || content) siteData.stories.push({ tag, title, content });
+              });
+            }
+
+            document.getElementById("addLinkBtn").addEventListener("click", () => {
+              collectEditorToData();
+              siteData.links.push({ title: "", url: "" });
+              renderEditLinks();
+            });
+
+            document.getElementById("addStoryBtn").addEventListener("click", () => {
+              collectEditorToData();
+              siteData.stories.push({ tag: "成交分享", title: "", content: "" });
+              renderEditStories();
+            });
+
+            document
+              .getElementById("applyPreviewBtn")
+              .addEventListener("click", () => {
+                collectEditorToData();
+                renderSite();
+                showToast("✅ 已更新畫面預覽");
+              });
+
+            document.getElementById("closeAdminBtn").addEventListener("click", () => {
+              adminModal.classList.remove("open");
+            });
+
+            document
+              .getElementById("downloadHtmlBtn")
+              .addEventListener("click", () => {
+                collectEditorToData();
+                renderSite();
+
+                adminModal.classList.remove("open");
+                document.getElementById("toast").classList.remove("show");
+
+                dataScriptEl.textContent =
+                  "\n" + JSON.stringify(siteData, null, 2) + "\n  ";
+
+                const fullHtml =
+                  "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const blob = new Blob([fullHtml], {
+                  type: "text/html;charset=utf-8",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "planet1.html";
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+
+                showToast("💾 已下載最新 planet1.html，請覆蓋原檔即可永久保存！");
+              });
+
+            /* =========================================================
+             5. 啟動初始化
+             ========================================================= */
+            renderSite();
             renderBookingRecords();
-          });
-        });
-      }
-
-      document
-        .getElementById("clearRecordsBtn")
-        .addEventListener("click", () => {
-          if (confirm("確定要清空此裝置上的所有預約紀錄嗎？")) {
-            saveBookingRecords([]);
-            renderBookingRecords();
-            showToast("已清空預約紀錄");
-          }
-        });
-
-      bookingForm.addEventListener("submit", async (e) => {
-        e.preventDefault();
-        formStatus.className = "form-status";
-        formStatus.textContent = "";
-
-        const name = document.getElementById("inputName").value.trim();
-        const phone = document.getElementById("inputPhone").value.trim();
-        const line = document.getElementById("inputLine").value.trim();
-        const time = document.getElementById("inputTime").value.trim();
-        const service =
-          document.querySelector('input[name="serviceType"]:checked')?.value ||
-          "專業諮詢";
-        const property = document.getElementById("inputProperty").value.trim();
-        const other = document.getElementById("inputOther").value.trim();
-
-        if (!name) {
-          formStatus.className = "form-status error";
-          formStatus.textContent = "⚠️ 請填寫您的「稱呼」。";
-          document.getElementById("inputName").focus();
-          return;
-        }
-        if (!phone && !line) {
-          formStatus.className = "form-status error";
-          formStatus.textContent =
-            "⚠️ 「電話」與「LINE ID」請至少擇一填寫，方便與您聯繫。";
-          document.getElementById("inputPhone").focus();
-          return;
-        }
-
-        const contactStr = [
-          phone ? `電話 ${phone}` : "",
-          line ? `LINE ${line}` : "",
-        ]
-          .filter(Boolean)
-          .join(" / ");
-        const nowStr = new Date().toLocaleString("zh-TW", { hour12: false });
-
-        submitBtn.disabled = true;
-        submitBtn.textContent = "傳送中...";
-
-        const records = loadBookingRecords();
-        records.unshift({
-          name,
-          contact: contactStr,
-          time,
-          service,
-          property,
-          other,
-          createdAt: nowStr,
-        });
-        saveBookingRecords(records.slice(0, 15));
-        renderBookingRecords();
-
-        const dbSaved = await saveBookingToSupabase({
-          name,
-          phone: phone || null,
-          line_id: line || null,
-          preferred_time: time || null,
-          service_type: service,
-          property_note: property || null,
-          other_note: other || null,
-        });
-
-        const targetEmail = siteData.targetEmail || "flash5000x@gmail.com";
-        let mailSent = false;
-        try {
-          const response = await fetch(
-            `https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Accept: "application/json",
-              },
-              body: JSON.stringify({
-                _subject: `【房仲宇宙預約】${name} - ${service}`,
-                _template: "table",
-                _captcha: "false",
-                稱呼: name,
-                電話: phone || "未填寫",
-                "LINE ID": line || "未填寫",
-                方便聯絡時間: time || "未填寫",
-                服務需求: service,
-                物件內容: property || "無",
-                其他備註: other || "無",
-                送出時間: nowStr,
-              }),
-            },
-          );
-          mailSent = response.ok;
-        } catch {
-          mailSent = false;
-        }
-
-        if (dbSaved || mailSent) {
-          formStatus.className = "form-status success";
-          formStatus.textContent =
-            "✅ 預約已成功送出！資料已同步保存，專員收到通知後將盡快與您聯繫。";
-          showToast("✅ 預約已成功送出！");
-          bookingForm.reset();
-        } else {
-          formStatus.className = "form-status error";
-          formStatus.textContent =
-            "⚠️ 預約已暫存於本機紀錄；若要寫入資料庫與背景寄信，請確認網路連線與 Supabase 資料表權限。";
-          showToast("已存於本機紀錄");
-        }
-
-        submitBtn.disabled = false;
-        submitBtn.textContent = "送出預約 →";
-      });
-
-      /* =========================================================
-       4. 隱藏版管理員編輯模式（頁尾連點 5 下開啟）與下載永久版
-       ========================================================= */
-      const adminModal = document.getElementById("adminModal");
-      let secretClicks = 0;
-      let secretTimer = null;
-
-      document
-        .getElementById("secretAdminTrigger")
-        .addEventListener("click", () => {
-          secretClicks++;
-          clearTimeout(secretTimer);
-          secretTimer = setTimeout(() => {
-            secretClicks = 0;
-          }, 1600);
-          if (secretClicks >= 5) {
-            secretClicks = 0;
-            openAdminModal();
-          }
-        });
-
-      function openAdminModal() {
-        document.getElementById("editPhoto").value = siteData.photo || "";
-        document.getElementById("editAgentName").value =
-          siteData.agentName || "";
-        document.getElementById("editPhone").value = siteData.phone || "";
-        document.getElementById("editLineId").value = siteData.lineId || "";
-        document.getElementById("editPhilosophy").value =
-          siteData.philosophy || "";
-        renderEditLinks();
-        renderEditStories();
-        adminModal.classList.add("open");
-        showToast("🔓 已開啟管理員編輯模式");
-      }
-
-      function renderEditLinks() {
-        const container = document.getElementById("editLinksList");
-        container.innerHTML = "";
-        (siteData.links || []).forEach((link, idx) => {
-          const row = document.createElement("div");
-          row.className = "admin-row";
-          row.innerHTML = `
-          <input class="form-input" type="text" data-link-title="${idx}" value="${escapeHtml(link.title || "")}" placeholder="連結名稱（例：我的粉專）" />
-          <input class="form-input" type="text" data-link-url="${idx}" value="${escapeHtml(link.url || "")}" placeholder="網址（例：https://...）" />
-          <button type="button" class="btn-danger" data-del-link="${idx}">刪除</button>
-        `;
-          container.appendChild(row);
-        });
-
-        container.querySelectorAll("[data-del-link]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            collectEditorToData();
-            siteData.links.splice(Number(btn.getAttribute("data-del-link")), 1);
-            renderEditLinks();
-          });
-        });
-      }
-
-      function renderEditStories() {
-        const container = document.getElementById("editStoriesList");
-        container.innerHTML = "";
-        (siteData.stories || []).forEach((story, idx) => {
-          const row = document.createElement("div");
-          row.className = "admin-story-row";
-          row.innerHTML = `
-          <div class="admin-story-top">
-            <input class="form-input" type="text" data-story-tag="${idx}" value="${escapeHtml(story.tag || "")}" placeholder="標籤" />
-            <input class="form-input" type="text" data-story-title="${idx}" value="${escapeHtml(story.title || "")}" placeholder="故事標題" />
-            <button type="button" class="btn-danger" data-del-story="${idx}">刪除</button>
-          </div>
-          <textarea class="form-textarea" data-story-content="${idx}" placeholder="成交故事內容">${escapeHtml(story.content || "")}</textarea>
-        `;
-          container.appendChild(row);
-        });
-
-        container.querySelectorAll("[data-del-story]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            collectEditorToData();
-            siteData.stories.splice(
-              Number(btn.getAttribute("data-del-story")),
-              1,
-            );
-            renderEditStories();
-          });
-        });
-      }
-
-      function collectEditorToData() {
-        siteData.photo = document.getElementById("editPhoto").value.trim();
-        siteData.agentName = document
-          .getElementById("editAgentName")
-          .value.trim();
-        siteData.phone = document.getElementById("editPhone").value.trim();
-        siteData.lineId = document.getElementById("editLineId").value.trim();
-        siteData.philosophy = document
-          .getElementById("editPhilosophy")
-          .value.trim();
-
-        const linkTitles = document.querySelectorAll("[data-link-title]");
-        const linkUrls = document.querySelectorAll("[data-link-url]");
-        siteData.links = [];
-        linkTitles.forEach((el, i) => {
-          const title = el.value.trim();
-          const url = linkUrls[i]?.value.trim() || "";
-          if (title || url) siteData.links.push({ title, url });
-        });
-
-        const storyTags = document.querySelectorAll("[data-story-tag]");
-        const storyTitles = document.querySelectorAll("[data-story-title]");
-        const storyContents = document.querySelectorAll("[data-story-content]");
-        siteData.stories = [];
-        storyTitles.forEach((el, i) => {
-          const tag = storyTags[i]?.value.trim() || "成交故事";
-          const title = el.value.trim();
-          const content = storyContents[i]?.value.trim() || "";
-          if (title || content) siteData.stories.push({ tag, title, content });
-        });
-      }
-
-      document.getElementById("addLinkBtn").addEventListener("click", () => {
-        collectEditorToData();
-        siteData.links.push({ title: "", url: "" });
-        renderEditLinks();
-      });
-
-      document.getElementById("addStoryBtn").addEventListener("click", () => {
-        collectEditorToData();
-        siteData.stories.push({ tag: "成交分享", title: "", content: "" });
-        renderEditStories();
-      });
-
-      document
-        .getElementById("applyPreviewBtn")
-        .addEventListener("click", () => {
-          collectEditorToData();
-          renderSite();
-          showToast("✅ 已更新畫面預覽");
-        });
-
-      document.getElementById("closeAdminBtn").addEventListener("click", () => {
-        adminModal.classList.remove("open");
-      });
-
-      document
-        .getElementById("downloadHtmlBtn")
-        .addEventListener("click", () => {
-          collectEditorToData();
-          renderSite();
-
-          adminModal.classList.remove("open");
-          document.getElementById("toast").classList.remove("show");
-
-          dataScriptEl.textContent =
-            "\n" + JSON.stringify(siteData, null, 2) + "\n  ";
-
-          const fullHtml =
-            "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-          const blob = new Blob([fullHtml], {
-            type: "text/html;charset=utf-8",
-          });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = "planet1.html";
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-
-          showToast("💾 已下載最新 planet1.html，請覆蓋原檔即可永久保存！");
-        });
-
-      /* =========================================================
-       5. 啟動初始化
-       ========================================================= */
-      renderSite();
-      renderBookingRecords();
-      loadFromSupabase();
+            loadFromSupabase();
     </script>
   </body>
 </html>
