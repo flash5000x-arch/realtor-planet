@@ -889,10 +889,12 @@
 
       const flyerMat = new THREE.SpriteMaterial({
         transparent: true,
-        depthTest: true,
+        depthTest: false,
+        depthWrite: false,
         alphaTest: 0.08,
       });
       const flyerSprite = new THREE.Sprite(flyerMat);
+      flyerSprite.renderOrder = 30;
       const BASE_FLYER_HEIGHT = 2.75;
       flyerSprite.scale.set(BASE_FLYER_HEIGHT * 0.9, BASE_FLYER_HEIGHT, 1);
       flyerGroup.add(flyerSprite);
@@ -1123,11 +1125,11 @@
 
         starsPoints.rotation.y = elapsed * 0.015;
 
-        // 8 字形立體飛行軌跡（比例固定，不做忽高忽低拉扯）
+        // 8 字形飛行軌跡固定在星球前方空域，避免穿模或被星球切到
         const flyAngle = elapsed * 0.48;
-        const nextX = Math.sin(flyAngle) * 6.2;
-        const nextY = 0.7 + Math.sin(flyAngle * 2.0) * 1.95;
-        const nextZ = Math.cos(flyAngle) * 3.4 + 3.0;
+        const nextX = Math.sin(flyAngle) * 5.6;
+        const nextY = 0.85 + Math.sin(flyAngle * 2.0) * 1.55;
+        const nextZ = Math.cos(flyAngle) * 1.2 + 5.6;
 
         const vx = nextX - prevFlyX;
         prevFlyX = nextX;
