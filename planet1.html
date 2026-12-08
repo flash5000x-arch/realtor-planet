@@ -495,7 +495,6 @@
         resize: vertical;
       }
 
-      /* 服務需求單選按鈕群組 */
       .service-options {
         display: flex;
         flex-wrap: wrap;
@@ -610,7 +609,6 @@
         background: rgba(255, 255, 255, 0.14);
       }
 
-      /* 本機預約紀錄清單 */
       .records-wrap {
         margin-top: 24px;
         padding-top: 20px;
@@ -906,36 +904,13 @@
         </div>
       </section>
 
-      <!-- 區塊 2：精選網頁連結（可自由增加） -->
+      <!-- 區塊 2：精選網頁連結 -->
       <section class="glass-section" aria-label="精選網頁連結">
         <div class="section-header">
           <h2 class="section-title">🔗 精選網頁連結</h2>
           <span class="section-sub">點擊前往查看更多房產資訊與社群動態</span>
         </div>
-        <div class="links-grid" id="displayLinksGrid">
-          <a class="ext-link-card" href="planet2.html"
-            ><span>精選待售物件總覽</span><span class="ext-arrow">↗</span></a
-          ><a
-            class="ext-link-card"
-            href="https://lvr.land.moi.gov.tw/"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><span>實價登錄查詢系統（內政部）</span
-            ><span class="ext-arrow">↗</span></a
-          ><a
-            class="ext-link-card"
-            href="https://www.youtube.com/@%E8%B3%87%E7%AE%A1%E7%B3%BB%E6%88%BF%E4%BB%B2"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><span>我的Youtube頻道</span><span class="ext-arrow">↗</span></a
-          ><a
-            class="ext-link-card"
-            href="https://store.line.me/stickershop/author/78091/zh-Hant"
-            target="_blank"
-            rel="noopener noreferrer"
-            ><span>我的LINE貼圖</span><span class="ext-arrow">↗</span></a
-          >
-        </div>
+        <div class="links-grid" id="displayLinksGrid"></div>
       </section>
 
       <!-- 區塊 3：成交故事 -->
@@ -946,25 +921,10 @@
             >每一把鑰匙背後，都是一段安心成家的旅程</span
           >
         </div>
-        <div class="stories-grid" id="displayStoriesGrid">
-          <article class="story-card">
-            <span class="story-tag">屏東加油站</span>
-            <h3 class="story-title">屏東加油站是我賣出去的</h3>
-            <p class="story-content">
-              有位老闆和人合夥，標了一間加油站，結果合夥人繳不出貸款，只好把加油站出售。登上網路後，大約一個月，就有買方從北部下來看物件。物件是法拍取得，拍定價是公開的資訊，經過斡旋，雖然低於拍定價，老闆評估後，還是決定出售，改投資別的標的。
-            </p>
-          </article>
-          <article class="story-card">
-            <span class="story-tag">屋主委託</span>
-            <h3 class="story-title">屋主安心託付，14 天順利成交</h3>
-            <p class="story-content">
-              大哥長年旅居外地，擔心空屋乏人照料。我們協助安排專業居家清潔、拍攝亮眼實景照並嚴格篩選買方，兩週內即以超出預期的價格圓滿成交，全程線上回報讓屋主零煩惱。
-            </p>
-          </article>
-        </div>
+        <div class="stories-grid" id="displayStoriesGrid"></div>
       </section>
 
-      <!-- 區塊 4：線上預約表單（免開郵件軟體，背景自動寄送至 flash5000x@gmail.com） -->
+      <!-- 區塊 4：線上預約表單 -->
       <section
         class="glass-section"
         id="bookingSection"
@@ -972,7 +932,9 @@
       >
         <div class="section-header">
           <h2 class="section-title">📩 線上預約與專業諮詢</h2>
-          <span class="section-sub">填寫後直接送出，無需開啟郵件軟體</span>
+          <span class="section-sub"
+            >填寫後直接送出，同步寫入資料庫與寄送通知</span
+          >
         </div>
 
         <form id="bookingForm" novalidate="">
@@ -1089,7 +1051,7 @@
 
           <div class="submit-row">
             <span class="section-sub"
-              >※ 系統將自動於背景寄送預約通知給專員，請放心填寫</span
+              >※ 預約資料將寫入資料庫並寄送通知給專員</span
             >
             <button class="btn-gold" id="submitBtn" type="submit">
               送出預約 →
@@ -1134,10 +1096,10 @@
         </div>
 
         <div class="admin-tip">
-          💡 修改完成後，按下方「<strong>💾 下載永久保存版</strong
-          >」會自動產出全新的
-          <code>planet1.html</code>。將新檔案覆蓋原本的檔案並上傳至 GitHub
-          Pages，換任何電腦或手機開都能看到最新內容！
+          💡 修改完成後，可按「<strong>套用預覽</strong>」或「<strong
+            >💾 下載永久保存版</strong
+          >」產生新的 <code>planet1.html</code>，也可直接在 Supabase Table
+          Editor 管理資料。
         </div>
 
         <div class="form-grid">
@@ -1175,84 +1137,7 @@
               ＋ 新增網頁連結
             </button>
           </div>
-          <div class="admin-sublist" id="editLinksList">
-            <div class="admin-row">
-              <input
-                class="form-input"
-                type="text"
-                data-link-title="0"
-                value="精選待售物件總覽"
-                placeholder="連結名稱（例：我的粉專）"
-              />
-              <input
-                class="form-input"
-                type="text"
-                data-link-url="0"
-                value="planet2.html"
-                placeholder="網址（例：https://...）"
-              />
-              <button type="button" class="btn-danger" data-del-link="0">
-                刪除
-              </button>
-            </div>
-            <div class="admin-row">
-              <input
-                class="form-input"
-                type="text"
-                data-link-title="1"
-                value="實價登錄查詢系統（內政部）"
-                placeholder="連結名稱（例：我的粉專）"
-              />
-              <input
-                class="form-input"
-                type="text"
-                data-link-url="1"
-                value="https://lvr.land.moi.gov.tw/"
-                placeholder="網址（例：https://...）"
-              />
-              <button type="button" class="btn-danger" data-del-link="1">
-                刪除
-              </button>
-            </div>
-            <div class="admin-row">
-              <input
-                class="form-input"
-                type="text"
-                data-link-title="2"
-                value="我的Youtube頻道"
-                placeholder="連結名稱（例：我的粉專）"
-              />
-              <input
-                class="form-input"
-                type="text"
-                data-link-url="2"
-                value="https://www.youtube.com/@%E8%B3%87%E7%AE%A1%E7%B3%BB%E6%88%BF%E4%BB%B2"
-                placeholder="網址（例：https://...）"
-              />
-              <button type="button" class="btn-danger" data-del-link="2">
-                刪除
-              </button>
-            </div>
-            <div class="admin-row">
-              <input
-                class="form-input"
-                type="text"
-                data-link-title="3"
-                value=""
-                placeholder="連結名稱（例：我的粉專）"
-              />
-              <input
-                class="form-input"
-                type="text"
-                data-link-url="3"
-                value=""
-                placeholder="網址（例：https://...）"
-              />
-              <button type="button" class="btn-danger" data-del-link="3">
-                刪除
-              </button>
-            </div>
-          </div>
+          <div class="admin-sublist" id="editLinksList"></div>
         </div>
 
         <div>
@@ -1262,64 +1147,7 @@
               ＋ 新增成交故事
             </button>
           </div>
-          <div class="admin-sublist" id="editStoriesList">
-            <div class="admin-story-row">
-              <div class="admin-story-top">
-                <input
-                  class="form-input"
-                  type="text"
-                  data-story-tag="0"
-                  value="屏東加油站"
-                  placeholder="標籤"
-                />
-                <input
-                  class="form-input"
-                  type="text"
-                  data-story-title="0"
-                  value="屏東加油站是我賣出去的"
-                  placeholder="故事標題"
-                />
-                <button type="button" class="btn-danger" data-del-story="0">
-                  刪除
-                </button>
-              </div>
-              <textarea
-                class="form-textarea"
-                data-story-content="0"
-                placeholder="成交故事內容"
-              >
-有位老闆和人合夥，標了一間加油站，結果合夥人繳不出貸款，只好把加油站出售。登上網路後，大約一個月，就有買方從北部下來看物件。物件是法拍取得，拍定價是公開的資訊，經過斡旋，雖然低於拍定價，老闆評估後，還是決定出售，改投資別的標的。</textarea
-              >
-            </div>
-            <div class="admin-story-row">
-              <div class="admin-story-top">
-                <input
-                  class="form-input"
-                  type="text"
-                  data-story-tag="1"
-                  value="屋主委託"
-                  placeholder="標籤"
-                />
-                <input
-                  class="form-input"
-                  type="text"
-                  data-story-title="1"
-                  value="屋主安心託付，14 天順利成交"
-                  placeholder="故事標題"
-                />
-                <button type="button" class="btn-danger" data-del-story="1">
-                  刪除
-                </button>
-              </div>
-              <textarea
-                class="form-textarea"
-                data-story-content="1"
-                placeholder="成交故事內容"
-              >
-張大哥長年旅居外地，擔心空屋乏人照料。我們協助安排專業居家清潔、拍攝亮眼實景照並嚴格篩選買方，兩週內即以超出預期的價格圓滿成交，全程線上回報讓屋主零煩惱。</textarea
-              >
-            </div>
-          </div>
+          <div class="admin-sublist" id="editStoriesList"></div>
         </div>
 
         <div class="admin-actions">
@@ -1337,7 +1165,7 @@
     <div class="toast" id="toast">🔓 已開啟管理員編輯模式</div>
 
     <!-- =========================================================
-       集中資料區（日後用記事本打開也能直接修改以下 JSON 文字）
+       備援預設資料區（資料庫尚未回傳或離線時使用）
        ========================================================= -->
     <script id="site-data-json" type="application/json">
       {
@@ -1382,6 +1210,18 @@
 
     <script>
       /* =========================================================
+       0. Supabase 資料庫設定
+       ========================================================= */
+      const SUPABASE_URL = "https://emrlkrsmlsimoybgkyvh.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_FwqsPnUOmhXvI5LPpd7uxQ__Ean7g4N";
+
+      const sbHeaders = {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+        "Content-Type": "application/json",
+      };
+
+      /* =========================================================
        1. 讀取與渲染頁面資料
        ========================================================= */
       const dataScriptEl = document.getElementById("site-data-json");
@@ -1399,7 +1239,6 @@
         }, 2600);
       }
 
-      // 預設 SVG 頭像（當本機尚未放入照片檔時自動啟用，避免破圖）
       function getFallbackAvatarSvg() {
         return `
         <svg viewBox="0 0 160 160" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
@@ -1471,6 +1310,71 @@
           .replace(/"/g, "&quot;");
       }
 
+      async function loadFromSupabase() {
+        try {
+          const [profileRes, linksRes, storiesRes] = await Promise.all([
+            fetch(`${SUPABASE_URL}/rest/v1/planet1_profile?select=*&limit=1`, {
+              headers: sbHeaders,
+            }),
+            fetch(
+              `${SUPABASE_URL}/rest/v1/planet1_links?select=*&order=sort_order.asc,id.asc`,
+              { headers: sbHeaders },
+            ),
+            fetch(
+              `${SUPABASE_URL}/rest/v1/planet1_stories?select=*&order=sort_order.asc,id.asc`,
+              { headers: sbHeaders },
+            ),
+          ]);
+
+          if (profileRes.ok) {
+            const profiles = await profileRes.json();
+            if (profiles && profiles[0]) {
+              const p = profiles[0];
+              if (p.agent_name) siteData.agentName = p.agent_name;
+              if (p.phone) siteData.phone = p.phone;
+              if (p.line_id) siteData.lineId = p.line_id;
+              if (p.philosophy) siteData.philosophy = p.philosophy;
+              if (p.photo) siteData.photo = p.photo;
+            }
+          }
+
+          if (linksRes.ok) {
+            const links = await linksRes.json();
+            if (Array.isArray(links) && links.length > 0) {
+              siteData.links = links;
+            }
+          }
+
+          if (storiesRes.ok) {
+            const stories = await storiesRes.json();
+            if (Array.isArray(stories) && stories.length > 0) {
+              siteData.stories = stories;
+            }
+          }
+
+          renderSite();
+        } catch (err) {
+          console.warn("Supabase 讀取失敗，改用備援資料：", err);
+        }
+      }
+
+      async function saveBookingToSupabase(payload) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/planet1_bookings`, {
+            method: "POST",
+            headers: {
+              ...sbHeaders,
+              Prefer: "return=minimal",
+            },
+            body: JSON.stringify(payload),
+          });
+          return res.ok;
+        } catch (err) {
+          console.warn("寫入 Supabase 預約失敗：", err);
+          return false;
+        }
+      }
+
       /* =========================================================
        2. 電話與 LINE ID 一鍵複製
        ========================================================= */
@@ -1499,7 +1403,7 @@
       });
 
       /* =========================================================
-       3. 預約表單驗證、背景自動寄信（FormSubmit）與本機紀錄保存
+       3. 預約表單驗證、寫入 Supabase、背景寄信與本機紀錄保存
        ========================================================= */
       const bookingForm = document.getElementById("bookingForm");
       const formStatus = document.getElementById("formStatus");
@@ -1600,11 +1504,9 @@
           .join(" / ");
         const nowStr = new Date().toLocaleString("zh-TW", { hour12: false });
 
-        // 鎖定按鈕防止重複點擊
         submitBtn.disabled = true;
         submitBtn.textContent = "傳送中...";
 
-        // 先儲存到本機瀏覽器紀錄
         const records = loadBookingRecords();
         records.unshift({
           name,
@@ -1618,8 +1520,18 @@
         saveBookingRecords(records.slice(0, 15));
         renderBookingRecords();
 
-        // 透過 FormSubmit 背景自動寄信（免開郵件軟體）
+        const dbSaved = await saveBookingToSupabase({
+          name,
+          phone: phone || null,
+          line_id: line || null,
+          preferred_time: time || null,
+          service_type: service,
+          property_note: property || null,
+          other_note: other || null,
+        });
+
         const targetEmail = siteData.targetEmail || "flash5000x@gmail.com";
+        let mailSent = false;
         try {
           const response = await fetch(
             `https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`,
@@ -1644,25 +1556,26 @@
               }),
             },
           );
+          mailSent = response.ok;
+        } catch {
+          mailSent = false;
+        }
 
-          if (response.ok) {
-            formStatus.className = "form-status success";
-            formStatus.textContent =
-              "✅ 預約已成功送出！專員收到通知後將盡快與您聯繫。";
-            showToast("✅ 預約已成功寄出！");
-            bookingForm.reset();
-          } else {
-            throw new Error("伺服器回應異常");
-          }
-        } catch (err) {
+        if (dbSaved || mailSent) {
+          formStatus.className = "form-status success";
+          formStatus.textContent =
+            "✅ 預約已成功送出！資料已同步保存，專員收到通知後將盡快與您聯繫。";
+          showToast("✅ 預約已成功送出！");
+          bookingForm.reset();
+        } else {
           formStatus.className = "form-status error";
           formStatus.textContent =
-            "⚠️ 預約已暫存於本機紀錄，但背景寄信需要「連線狀態」且「上傳至 GitHub Pages」後才能正常啟用喔！";
-          showToast("已存於本機紀錄（線上寄信需於網站環境執行）");
-        } finally {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "送出預約 →";
+            "⚠️ 預約已暫存於本機紀錄；若要寫入資料庫與背景寄信，請確認網路連線與 Supabase 資料表權限。";
+          showToast("已存於本機紀錄");
         }
+
+        submitBtn.disabled = false;
+        submitBtn.textContent = "送出預約 →";
       });
 
       /* =========================================================
@@ -1808,7 +1721,6 @@
         adminModal.classList.remove("open");
       });
 
-      // 一鍵下載「永久保存版 planet1.html」
       document
         .getElementById("downloadHtmlBtn")
         .addEventListener("click", () => {
@@ -1843,6 +1755,7 @@
        ========================================================= */
       renderSite();
       renderBookingRecords();
+      loadFromSupabase();
     </script>
   </body>
 </html>
