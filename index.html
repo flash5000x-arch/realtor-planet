@@ -511,6 +511,7 @@
           id: "planet-1",
           badge: "主星・01 號行星",
           name: "房仲的家",
+          icon: "🏠",
           subtitle: "溫暖基地・品牌故事與服務理念",
           radius: 3.0,
           pos: [-5.6, 0.5, 1.5],
@@ -528,6 +529,7 @@
           id: "planet-2",
           badge: "次星・02 號行星",
           name: "待售物件",
+          icon: "🏢",
           subtitle: "精選星系好宅・即時房源探索",
           radius: 2.3,
           pos: [1.5, 2.7, -1.8],
@@ -545,6 +547,7 @@
           id: "planet-3",
           badge: "衛星・03 號行星",
           name: "格局圖",
+          icon: "📐",
           subtitle: "空間透視・動線規劃與坪效解析",
           radius: 1.8,
           pos: [6.8, -1.1, 0.6],
@@ -562,6 +565,7 @@
           id: "planet-4",
           badge: "小行星・04 號行星",
           name: "遊戲室",
+          icon: "🎮",
           subtitle: "趣味互動・高樓接物挑戰",
           radius: 1.38,
           pos: [-1.1, -2.2, 2.4],
@@ -579,6 +583,7 @@
           id: "planet-5",
           badge: "算力星・05 號行星",
           name: "房貸試算",
+          icon: "💰",
           subtitle: "額度與月付・本息均攤快速估算",
           radius: 1.58,
           pos: [3.1, -2.0, 1.8],
@@ -868,7 +873,44 @@
         ring.rotation.x = Math.PI * 0.38;
         ring.rotation.y = ((p.tiltZ || 0) * Math.PI) / 180;
         group.add(ring);
+        // 星球中央專屬發光圖示（永遠面向鏡頭且懸浮在球面正前方）
+        const iconCanvas = document.createElement("canvas");
+        iconCanvas.width = 256;
+        iconCanvas.height = 256;
+        const ictx = iconCanvas.getContext("2d");
 
+        // 半透明發光圓形底座
+        const grad = ictx.createRadialGradient(128, 128, 16, 128, 128, 110);
+        grad.addColorStop(0, "rgba(255, 255, 255, 0.34)");
+        grad.addColorStop(0.7, "rgba(15, 23, 42, 0.25)");
+        grad.addColorStop(1, "rgba(15, 23, 42, 0)");
+        ictx.fillStyle = grad;
+        ictx.beginPath();
+        ictx.arc(128, 128, 110, 0, Math.PI * 2);
+        ictx.fill();
+
+        // 繪製清晰發光圖示
+        ictx.font =
+          "128px 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif";
+        ictx.textAlign = "center";
+        ictx.textBaseline = "middle";
+        ictx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ictx.shadowBlur = 16;
+        ictx.shadowOffsetY = 6;
+        ictx.fillText(p.icon || "🪐", 128, 134);
+
+        const iconTex = new THREE.CanvasTexture(iconCanvas);
+        iconTex.colorSpace = THREE.SRGBColorSpace;
+        const iconMat = new THREE.SpriteMaterial({
+          map: iconTex,
+          transparent: true,
+          depthTest: false,
+        });
+        const iconSprite = new THREE.Sprite(iconMat);
+        const iconSize = p.radius * 1.15;
+        iconSprite.scale.set(iconSize, iconSize, 1);
+        iconSprite.renderOrder = 10;
+        group.add(iconSprite);
         cosmosGroup.add(group);
 
         const tagEl = document.createElement("div");
