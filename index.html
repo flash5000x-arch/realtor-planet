@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
     <title>房仲宇宙｜真 3D 星系探索主畫面</title>
-    <link rel="icon" type="image/png" sizes="48x48" href="favicon.ico" />
+    <link rel="icon" href="./favicon.ico?v=2" type="image/x-icon" />
     <style>
       :root {
         --glass-bg: rgba(10, 17, 36, 0.68);
@@ -70,7 +70,6 @@
         cursor: grabbing;
       }
 
-      /* 3D 空間投影出來的星球標籤 */
       #labelsOverlay {
         position: fixed;
         inset: 0;
@@ -119,7 +118,6 @@
         margin-top: 2px;
       }
 
-      /* 頂部玻璃擬態控制列 */
       .top-bar {
         position: fixed;
         top: 14px;
@@ -238,7 +236,6 @@
         pointer-events: none;
       }
 
-      /* 玻璃擬態星球介紹彈窗 */
       .modal-backdrop {
         position: fixed;
         inset: 0;
@@ -490,7 +487,6 @@
       </div>
     </div>
 
-    <!-- 引入 Three.js（ES Module） -->
     <script type="importmap">
       {
         "imports": {
@@ -501,9 +497,8 @@
     <script type="module">
       import * as THREE from "three";
 
-      /* =========================================================
-         1. 星球資料陣列（radius 為 3D 球體半徑，大小遞減）
-         ========================================================= */
+      const FLYER_IMAGE_URL = "./avatar.png";
+
       const PLANETS = [
         {
           id: "planet-1",
@@ -587,9 +582,6 @@
         },
       ];
 
-      /* =========================================================
-         2. 四種光影時段設定
-         ========================================================= */
       const THEMES = {
         midnight: {
           bg: 0x050918,
@@ -617,9 +609,6 @@
         },
       };
 
-      /* =========================================================
-         3. 內建 Web Audio API 音效引擎
-         ========================================================= */
       class CosmicAudioEngine {
         constructor() {
           this.enabled = false;
@@ -772,9 +761,6 @@
 
       const cosmicAudio = new CosmicAudioEngine();
 
-      /* =========================================================
-         4. 建立 Three.js 真 3D 場景、燈光、星空與星球群組
-         ========================================================= */
       const canvas = document.getElementById("webglCanvas");
       const labelsOverlay = document.getElementById("labelsOverlay");
 
@@ -800,7 +786,6 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.15;
 
-      // 燈光
       const ambientLight = new THREE.AmbientLight(THEMES.midnight.ambient, 1.1);
       scene.add(ambientLight);
 
@@ -815,7 +800,6 @@
       rimLight.position.set(-10, -6, -8);
       scene.add(rimLight);
 
-      // 3D 星空粒子
       const starCount = 900;
       const starPositions = new Float32Array(starCount * 3);
       for (let i = 0; i < starCount; i++) {
@@ -837,7 +821,6 @@
       const starsPoints = new THREE.Points(starGeo, starMat);
       scene.add(starsPoints);
 
-      // 3D 星球群組
       const cosmosGroup = new THREE.Group();
       scene.add(cosmosGroup);
 
@@ -859,7 +842,6 @@
         group.add(sphere);
         planetMeshes.push(sphere);
 
-        // 真 3D 環狀幾何體
         const ringGeo = new THREE.TorusGeometry(p.radius * 1.48, 0.055, 16, 80);
         const ringMat = new THREE.MeshStandardMaterial({
           color: p.ringColor,
@@ -877,7 +859,6 @@
 
         cosmosGroup.add(group);
 
-        // 投影用 HTML 標籤
         const tagEl = document.createElement("div");
         tagEl.className = "planet-tag-3d";
         tagEl.innerHTML = `<div class="planet-tag-name">${p.name}</div><div class="planet-tag-sub">${p.subtitle}</div>`;
@@ -888,9 +869,76 @@
         return { data: p, group, sphere, ring, tagEl };
       });
 
-      /* =========================================================
-         5. 互動控制：拖曳旋轉、滾輪縮放、點擊星球 Raycaster
-         ========================================================= */
+      // 飛翔公仔（載入 ./avatar.png，載入中或失敗時自動顯示備用公仔確保可見）
+      const flyerMat = new THREE.SpriteMaterial({
+        transparent: true,
+        depthTest: true,
+      });
+      const flyerSprite = new THREE.Sprite(flyerMat);
+      flyerSprite.scale.set(2.2, 2.7, 1);
+      cosmosGroup.add(flyerSprite);
+
+      function createFallbackFlyerTexture() {
+        const c = document.createElement("canvas");
+        c.width = 256;
+        c.height = 310;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#f3c6a5";
+        ctx.beginPath();
+        ctx.ellipse(128, 86, 56, 62, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.arc(128, 74, 57, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#334155";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(84, 78, 36, 22);
+        ctx.strokeRect(136, 78, 36, 22);
+        ctx.beginPath();
+        ctx.moveTo(120, 89);
+        ctx.lineTo(136, 89);
+        ctx.stroke();
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.roundRect(74, 146, 108, 102, 22);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(114, 146);
+        ctx.lineTo(142, 146);
+        ctx.lineTo(128, 192);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#1d4ed8";
+        ctx.beginPath();
+        ctx.moveTo(128, 154);
+        ctx.lineTo(138, 174);
+        ctx.lineTo(128, 214);
+        ctx.lineTo(118, 174);
+        ctx.closePath();
+        ctx.fill();
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+      }
+
+      flyerMat.map = createFallbackFlyerTexture();
+      flyerMat.needsUpdate = true;
+
+      const textureLoader = new THREE.TextureLoader();
+      textureLoader.load(FLYER_IMAGE_URL, (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const aspect =
+          tex.image && tex.image.height
+            ? tex.image.width / tex.image.height
+            : 0.82;
+        const baseHeight = 2.75;
+        flyerSprite.scale.set(baseHeight * aspect, baseHeight, 1);
+        flyerMat.map = tex;
+        flyerMat.needsUpdate = true;
+      });
+
       let isDragging = false;
       let pointerMoved = false;
       let prevX = 0;
@@ -970,9 +1018,6 @@
         cosmicAudio.playSoftTap();
       });
 
-      /* =========================================================
-         6. 主題切換、音效與彈窗控制
-         ========================================================= */
       const themeBtns = document.querySelectorAll("[data-theme-btn]");
       themeBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1036,9 +1081,6 @@
         if (e.key === "Escape") closeModal();
       });
 
-      /* =========================================================
-         7. 3D 動畫迴圈與標籤投影同步
-         ========================================================= */
       const clock = new THREE.Clock();
       const projVec = new THREE.Vector3();
 
@@ -1052,7 +1094,15 @@
 
         starsPoints.rotation.y = elapsed * 0.015;
 
-        // 星球自轉、上下漂浮與懸停放大
+        // 讓 Q 版西裝人物在星球間明顯飛翔
+        const flyAngle = elapsed * 0.45;
+        flyerSprite.position.set(
+          Math.sin(flyAngle) * 5.8,
+          0.6 + Math.sin(flyAngle * 2.0) * 1.9,
+          Math.cos(flyAngle) * 3.2 + 3.2,
+        );
+        flyerSprite.material.rotation = Math.sin(elapsed * 2.2) * 0.14;
+
         planetEntries.forEach((entry, idx) => {
           const isHover = hoveredPlanet === entry.data.id;
           entry.sphere.rotation.y = elapsed * 0.35 + idx;
@@ -1065,7 +1115,6 @@
             0.14,
           );
 
-          // 3D 座標轉螢幕座標更新標籤位置
           entry.group.updateWorldMatrix(true, false);
           projVec.setFromMatrixPosition(entry.group.matrixWorld);
           projVec.y -= entry.data.radius * targetScale;
