@@ -1118,25 +1118,25 @@
       });
 
       window.addEventListener("pointerup", (e) => {
-        if (raycaster.intersectObject(flyerSprite, false).length > 0) {
-          spinBoost = Math.PI * 2;
-          waveTimer = 1.8; // 點擊後維持揮手打招呼的秒數（可自行調整）
-          applyPose("wave");
-          cosmicAudio.playPlanetClick();
-          return;
-        }
+        if (!isDragging) return;
+        isDragging = false;
+        if (!pointerMoved) {
+          pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+          pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+          raycaster.setFromCamera(pointerNDC, camera);
 
-        if (raycaster.intersectObject(flyerSprite, false).length > 0) {
-          spinBoost = Math.PI * 2;
-          waveTimer = 1.6;
-          applyPose("wave");
-          cosmicAudio.playPlanetClick();
-          return;
-        }
+          if (raycaster.intersectObject(flyerSprite, false).length > 0) {
+            spinBoost = Math.PI * 2;
+            waveTimer = 1.8;
+            applyPose("wave");
+            cosmicAudio.playPlanetClick();
+            return;
+          }
 
-        const hits = raycaster.intersectObjects(planetMeshes, false);
-        if (hits.length > 0) {
-          openPlanetModal(hits[0].object.userData.planet);
+          const hits = raycaster.intersectObjects(planetMeshes, false);
+          if (hits.length > 0) {
+            openPlanetModal(hits[0].object.userData.planet);
+          }
         }
       });
 
